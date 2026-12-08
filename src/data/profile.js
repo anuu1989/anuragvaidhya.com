@@ -30,8 +30,8 @@ export const FOCUS_AREAS = [
 ];
 
 export const SUMMARY = [
-  "I design, automate, and secure enterprise-scale cloud platforms. I engineer future-proof platforms on AWS and OpenShift, drive Terraform-based infrastructure as code at scale, and embed security and governance into every delivery layer — including secure platforms for generative AI and agentic workloads on AWS Bedrock.",
-  "I translate strategic goals into actionable engineering outcomes: coaching teams, championing an automation-first culture, and aligning platform capability with business objectives across complex enterprise environments.",
+  "I design, automate and secure enterprise cloud platforms. Most of my work is on AWS, with GCP and Azure alongside: landing zones and organisation guardrails, Kubernetes and OpenShift platforms, Terraform at scale, and security and governance built into delivery. Recently that has included secure platforms for generative AI and agentic workloads on AWS Bedrock.",
+  "I also work on the people side: coaching engineers, building an automation-first culture, and turning strategic goals into platform roadmaps that teams can actually deliver.",
 ];
 
 /* Domains are used as timeline filters. Each experience lists the domains it touched. */
@@ -204,6 +204,37 @@ export const SKILL_CATEGORIES = [
 
 export const ALL_SKILLS = SKILL_CATEGORIES.flatMap((c) => c.skills.map((s) => ({ ...s, category: c.title })));
 
+/*
+  Where a skill shows up in the career history, for the skill detail modal.
+  Deliberately conservative so it never over-claims:
+  - the skill's own name (split on " & " / " / ") is matched against role highlights;
+  - its tags are matched only against a role's exact technology list;
+  - generic terms ("Multi-cloud", "IAM", "Delivery", ...) are ignored in both, since
+    they would tie a skill to roles that never used it.
+*/
+const GENERIC_TERMS = new Set([
+  "multi-cloud", "hybrid", "automation", "tooling", "containers", "enterprise", "modules", "remote state", "agile",
+  "iam", "delivery", "logging",
+]);
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const skillUsage = (skill) => {
+  const nameTerms = skill.name.split(/\s+[&/]\s+/).map((t) => t.trim())
+    .filter((t) => t && !GENERIC_TERMS.has(t.toLowerCase()));
+  const stackTerms = new Set(
+    [...nameTerms, ...skill.tags].map((t) => t.toLowerCase()).filter((t) => !GENERIC_TERMS.has(t))
+  );
+  const nameRes = nameTerms.map((t) => new RegExp(`(^|[^\\w])${escapeRegExp(t)}($|[^\\w])`, "i"));
+
+  return [...EXPERIENCES].reverse().flatMap((e) => {
+    const stack = e.technologies.filter((t) => stackTerms.has(t.toLowerCase()));
+    const highlights = e.highlights.filter((h) => nameRes.some((re) => re.test(h))).slice(0, 2);
+    return stack.length || highlights.length
+      ? [{ id: e.id, company: e.company, position: e.position, duration: e.duration, current: !e.end, stack, highlights }]
+      : [];
+  });
+};
+
 /* Radar axes, in clockwise order. Score = mean level of the skills in that domain. */
 export const RADAR_DOMAINS = ["Cloud", "Platform", "IaC", "DevOps", "DevSecOps", "Observability", "AI Platforms", "Scripting"];
 
@@ -232,8 +263,11 @@ export const PAGES = [
   { icon: "fas fa-user-circle", label: "About", to: "/about" },
   { icon: "fas fa-route", label: "Experience", to: "/experience" },
   { icon: "fas fa-users-cog", label: "Leadership", to: "/leadership" },
+  { icon: "fas fa-diagram-project", label: "Work", to: "/work" },
   { icon: "fas fa-rocket", label: "Projects", to: "/projects" },
   { icon: "fas fa-code", label: "Skills", to: "/skills" },
   { icon: "fas fa-compass", label: "Interests", to: "/interests" },
   { icon: "fas fa-envelope", label: "Contact", to: "/contact" },
+  { icon: "fas fa-file-lines", label: "Resume", to: "/resume" },
+  { icon: "fas fa-heart-pulse", label: "Status", to: "/status" },
 ];

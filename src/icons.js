@@ -13,15 +13,15 @@ import {
   faBookBookmark, faBriefcase, faBullseye, faCalendarCheck, faCertificate, faChalkboardTeacher,
   faChartLine, faCheck, faCheckCircle, faChess, faChevronDown, faClock, faClockRotateLeft,
   faCloud, faCode, faCodeBranch, faCodeMerge, faCogs, faCommentDots, faComments, faCompass,
-  faCompassDrafting, faCopy, faDharmachakra, faDownload, faDumbbell, faEnvelope, faEnvelopeOpen,
-  faExclamationCircle, faExternalLinkAlt, faFileArrowDown, faGlobeAmericas, faGraduationCap,
-  faHand, faHandsHelping, faHandshake, faHeart, faHouse, faInfinity, faKeyboard, faLayerGroup,
+  faCompassDrafting, faCopy, faDharmachakra, faDiagramProject, faDownload, faDumbbell, faEnvelope, faEnvelopeOpen,
+  faExclamationCircle, faExternalLinkAlt, faFileArrowDown, faFileLines, faGlobeAmericas, faGraduationCap,
+  faHand, faHandsHelping, faHandshake, faHeart, faHeartPulse, faHouse, faInfinity, faKeyboard, faLayerGroup,
   faLightbulb, faLocationDot, faMapMarkerAlt, faMicrophone, faMoon, faPaperPlane, faPenNib,
   faReply, faRobot, faRocket, faRoute, faSearch, faSeedling, faShieldHalved, faSpinner, faStar,
   faSun, faTerminal, faThLarge, faTimes, faTriangleExclamation, faUserCircle, faUsers,
   faUsersCog, faUtensils,
 } from "@fortawesome/free-solid-svg-icons";
-import { faAws, faFacebook, faGithub, faGoogle, faInstagram, faLinkedin } from "@fortawesome/free-brands-svg-icons";
+import { faAws, faGithub, faGoogle, faLinkedin } from "@fortawesome/free-brands-svg-icons";
 import { faCopy as farCopy } from "@fortawesome/free-regular-svg-icons";
 
 const SOLID = [
@@ -29,15 +29,15 @@ const SOLID = [
   faBookBookmark, faBriefcase, faBullseye, faCalendarCheck, faCertificate, faChalkboardTeacher,
   faChartLine, faCheck, faCheckCircle, faChess, faChevronDown, faClock, faClockRotateLeft,
   faCloud, faCode, faCodeBranch, faCodeMerge, faCogs, faCommentDots, faComments, faCompass,
-  faCompassDrafting, faCopy, faDharmachakra, faDownload, faDumbbell, faEnvelope, faEnvelopeOpen,
-  faExclamationCircle, faExternalLinkAlt, faFileArrowDown, faGlobeAmericas, faGraduationCap,
-  faHand, faHandsHelping, faHandshake, faHeart, faHouse, faInfinity, faKeyboard, faLayerGroup,
+  faCompassDrafting, faCopy, faDharmachakra, faDiagramProject, faDownload, faDumbbell, faEnvelope, faEnvelopeOpen,
+  faExclamationCircle, faExternalLinkAlt, faFileArrowDown, faFileLines, faGlobeAmericas, faGraduationCap,
+  faHand, faHandsHelping, faHandshake, faHeart, faHeartPulse, faHouse, faInfinity, faKeyboard, faLayerGroup,
   faLightbulb, faLocationDot, faMapMarkerAlt, faMicrophone, faMoon, faPaperPlane, faPenNib,
   faReply, faRobot, faRocket, faRoute, faSearch, faSeedling, faShieldHalved, faSpinner, faStar,
   faSun, faTerminal, faThLarge, faTimes, faTriangleExclamation, faUserCircle, faUsers,
   faUsersCog, faUtensils,
 ];
-const BRANDS = [faAws, faFacebook, faGithub, faGoogle, faInstagram, faLinkedin];
+const BRANDS = [faAws, faGithub, faGoogle, faLinkedin];
 const REGULAR = [farCopy];
 
 // Index every definition under its canonical name and its aliases (e.g. "home" → house).

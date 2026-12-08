@@ -12,16 +12,6 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 
 const Line = ({ children, tone }) => <div className={`term-out ${tone ? `term-${tone}` : ""}`}>{children}</div>;
 
-const Bar = ({ value }) => {
-  const filled = Math.round(value / 10);
-  return (
-    <span className="term-bar" aria-label={`${value}%`}>
-      <span className="term-bar-fill">{"█".repeat(filled)}</span>
-      <span className="term-bar-empty">{"░".repeat(10 - filled)}</span>
-    </span>
-  );
-};
-
 /* Command registry. Each `run` returns React nodes (or a Promise of them). */
 const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
   const pageSlugs = PAGES.map((p) => (p.to === "/" ? "home" : p.to.slice(1)));
@@ -79,8 +69,8 @@ const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
           .slice(0, 8)
           .map((s) => (
             <Line key={s.name}>
-              <span className="term-skill">{s.name.padEnd(20, " ")}</span>
-              <Bar value={s.level} /> <span className="term-dim">{levelLabel(s.level)}</span>
+              <span className="term-skill">{s.name.padEnd(24, "\u00a0")}</span>
+              <span className="term-dim">{levelLabel(s.level)}</span>
             </Line>
           )),
     },
@@ -89,8 +79,7 @@ const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
       run: () =>
         CERTIFICATIONS.map((c) => (
           <Line key={c.name}>
-            <span className={c.status === "Active" ? "term-ok" : "term-dim"}>{c.status === "Active" ? "✓" : "○"}</span> {c.name}{" "}
-            <span className="term-dim">({c.year})</span>
+            <span className="term-accent">{c.year}</span> {c.name}
           </Line>
         )),
     },
@@ -140,6 +129,106 @@ const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
         return <Line tone="ok">→ /{slug === "home" ? "" : slug}</Line>;
       },
     },
+    book: {
+      desc: "book a call (Calendly)",
+      run: () => {
+        window.open(LINKS.calendly, "_blank", "noopener,noreferrer");
+        return <Line tone="ok">Opening Calendly in a new tab…</Line>;
+      },
+    },
+    history: {
+      desc: "career, as shell history",
+      run: () =>
+        EXPERIENCES.map((e, i) => (
+          <Line key={e.id}>
+            <span className="term-dim">{String(i + 1).padStart(4, " ")}{"  "}{e.start}{"  "}</span>
+            git checkout <span className="term-accent">{e.id}</span>
+            <span className="term-dim">{"  "}# {e.position}</span>
+          </Line>
+        )),
+    },
+    terraform: {
+      desc: "try `terraform plan`",
+      run: (arg) => {
+        const sub = (arg || "").split(/\s+/)[0];
+        if (sub === "apply") {
+          setTimeout(() => navigate("/contact"), 900);
+          return (
+            <>
+              <Line><span className="term-ok">anurag_conversation.next: Creating…</span></Line>
+              <Line tone="ok">Apply complete! Resources: 1 added, 0 changed, 0 destroyed. Redirecting to /contact…</Line>
+            </>
+          );
+        }
+        if (sub === "destroy") return <Line tone="err">Error: prevent_destroy is set on this career. Try `terraform plan`.</Line>;
+        if (sub !== "plan") return <Line tone="dim">Usage: terraform plan | terraform apply</Line>;
+        const attr = (k, v) => (
+          <Line>
+            {"      "}<span className="term-ok">+</span> {k.padEnd(10, " ")}= <span className="term-accent">{v}</span>
+          </Line>
+        );
+        return (
+          <>
+            <Line tone="dim">Terraform will perform the following actions:</Line>
+            <Line>{"  "}<span className="term-dim"># anurag_conversation.next will be created</span></Line>
+            <Line>{"  "}<span className="term-ok">+</span> resource "anurag_conversation" "next" {"{"}</Line>
+            {attr("role", `"${CURRENT_ROLE.position}"`)}
+            {attr("clouds", `["aws", "gcp", "azure"]`)}
+            {attr("focus", `[${FOCUS_AREAS.map((f) => `"${f.id}"`).join(", ")}]`)}
+            {attr("location", `"${LOCATION.city}"`)}
+            {attr("channel", `"${CONTACT_EMAIL}"`)}
+            <Line>{"    }"}</Line>
+            <Line><span className="term-ok">Plan:</span> 1 to add, 0 to change, 0 to destroy.</Line>
+            <Line tone="dim">Run `terraform apply` to start the conversation.</Line>
+          </>
+        );
+      },
+    },
+    kubectl: {
+      desc: "try `kubectl get skills`",
+      run: (arg) => {
+        const [verb, kind] = (arg || "").split(/\s+/);
+        if (verb !== "get") return <Line tone="dim">Usage: kubectl get skills | kubectl get certs</Line>;
+        const row = (cols, widths, cls) => (
+          <Line tone={cls}>{cols.map((c, i) => String(c).padEnd(widths[i], " ")).join("")}</Line>
+        );
+        if (kind === "skills" || kind === "skill") {
+          const w = [30, 26, 12];
+          return (
+            <>
+              {row(["NAME", "CATEGORY", "STATUS"], w, "dim")}
+              {ALL_SKILLS.filter((s) => s.featured || s.domain === "Cloud" || s.domain === "AI Platforms").map((s) => (
+                <React.Fragment key={s.name}>{row([s.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), s.category, levelLabel(s.level)], w)}</React.Fragment>
+              ))}
+            </>
+          );
+        }
+        if (kind === "certs" || kind === "certifications") {
+          const w = [54, 6];
+          return (
+            <>
+              {row(["NAME", "YEAR"], w, "dim")}
+              {CERTIFICATIONS.map((c) => <React.Fragment key={c.name}>{row([c.name, c.year], w)}</React.Fragment>)}
+            </>
+          );
+        }
+        return <Line tone="err">error: the server doesn't have a resource type "{kind || ""}". Try `kubectl get skills`.</Line>;
+      },
+    },
+    aws: {
+      desc: "try `aws sts get-caller-identity`",
+      run: (arg) => {
+        if (!/^sts\s+get-caller-identity/.test(arg || "")) {
+          return <Line tone="dim">Usage: aws sts get-caller-identity</Line>;
+        }
+        const json = {
+          UserId: "AROAGUEST:visitor",
+          Account: "000000000000",
+          Arn: `arn:aws:sts::000000000000:assumed-role/Guest/${window.location.hostname || "localhost"}`,
+        };
+        return <pre className="term-out term-pre">{JSON.stringify(json, null, 4)}</pre>;
+      },
+    },
     theme: {
       desc: "toggle light/dark (or `theme dark`)",
       run: (arg) => {
@@ -175,6 +264,9 @@ const buildCommands = ({ navigate, setTheme, resolvedTheme }) => {
   commands.about = { ...commands.whoami, hidden: true };
   commands.stack = { ...commands.skills, hidden: true };
   commands["?"] = { ...commands.help, hidden: true };
+  commands.tf = { ...commands.terraform, hidden: true };
+  commands.k = { ...commands.kubectl, hidden: true };
+  commands.calendly = { ...commands.book, hidden: true };
 
   return commands;
 };

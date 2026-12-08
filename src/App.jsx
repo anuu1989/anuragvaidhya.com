@@ -8,12 +8,15 @@ import Footer from "./components/home/Footer";
 import LoadingSpinner from "./components/LoadingSpinner";
 import ScrollToTop from "./components/ScrollToTop";
 import FloatingContactButton from "./components/FloatingContactButton";
+import AnnouncementBanner from "./components/AnnouncementBanner";
+import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
 import ShortcutsModal from "./components/ShortcutsModal";
 import NotFound from "./components/NotFound";
 import { useCommandPalette } from "./hooks/useCommandPalette";
 import { useShortcutsHelp } from "./hooks/useShortcutsHelp";
 import { useAnalytics } from "./hooks/useAnalytics";
+import { useSpotlight } from "./hooks/useSpotlight";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -23,6 +26,10 @@ const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const SkillsPage = lazy(() => import("./pages/SkillsPage"));
 const InterestsPage = lazy(() => import("./pages/InterestsPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
+const WorkPage = lazy(() => import("./pages/WorkPage"));
+const CaseStudyPage = lazy(() => import("./pages/CaseStudyPage"));
+const ResumePage = lazy(() => import("./pages/ResumePage"));
+const StatusPage = lazy(() => import("./pages/StatusPage"));
 
 const Blog = showBlog ? lazy(() => import("./components/blog/Blog")) : null;
 const BlogPost = showBlog ? lazy(() => import("./components/blog/BlogPost")) : null;
@@ -31,6 +38,7 @@ const PageWrapper = ({ children }) => <main id="main-content" className="main-co
 
 const AppRouter = () => {
   useAnalytics();
+  useSpotlight();
   const commandPalette = useCommandPalette();
   const shortcutsHelp = useShortcutsHelp();
 
@@ -45,8 +53,10 @@ const AppRouter = () => {
   return (
     <div className="App">
       <ScrollToTop />
+      <AnnouncementBanner />
       {showNavigationbar && <Navbar onOpenCommandPalette={commandPalette.open} />}
       <FloatingContactButton />
+      <Toaster />
       <CommandPalette isOpen={commandPalette.isOpen} onClose={commandPalette.close} onOpenShortcuts={shortcutsHelp.open} />
       <ShortcutsModal isOpen={shortcutsHelp.isOpen} onClose={shortcutsHelp.close} />
 
@@ -60,6 +70,10 @@ const AppRouter = () => {
         <Route path="/skills" element={withPage(SkillsPage)} />
         <Route path="/interests" element={withPage(InterestsPage)} />
         <Route path="/contact" element={withPage(ContactPage)} />
+        <Route path="/work" element={withPage(WorkPage)} />
+        <Route path="/work/:slug" element={withPage(CaseStudyPage)} />
+        <Route path="/resume" element={withPage(ResumePage)} />
+        <Route path="/status" element={withPage(StatusPage)} />
 
         {showBlog && Blog && (
           <>

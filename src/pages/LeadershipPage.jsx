@@ -6,7 +6,7 @@ const Leadership = React.lazy(() => import("../components/home/Leadership"));
 
 const LeadershipPage = () => (
   <div>
-    <PageHeader kicker="~/leadership" title="Leadership & Management" subtitle="15+ years of leading high-performing teams and driving successful project outcomes across diverse industries" />
+    <PageHeader kicker="~/leadership" title="Leadership" subtitle="How I lead, what I've done as a lead, and how that carries into engineering management. Each example names the role it comes from." />
     <Suspense fallback={<LoadingSpinner />}>
       <Leadership />
     </Suspense>

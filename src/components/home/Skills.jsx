@@ -1,9 +1,9 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import Reveal from "../Reveal";
-import CountUp from "../CountUp";
 import TechRadar from "../skills/TechRadar";
 import FocusAreas from "../skills/FocusAreas";
-import { SKILL_CATEGORIES, CERTIFICATIONS, levelLabel, yearsOfExperience } from "../../data/profile";
+import SkillModal from "../skills/SkillModal";
+import { SKILL_CATEGORIES, CERTIFICATIONS, levelLabel } from "../../data/profile";
 
 const RESPONSIBILITY_CATEGORIES = [
   {
@@ -62,27 +62,24 @@ const RESPONSIBILITY_CATEGORIES = [
   },
 ];
 
-const RESPONSIBILITY_IMPACT = [
-  { end: yearsOfExperience(), suffix: "+", label: "Years in Engineering" },
-  { end: 50, suffix: "+", label: "Workloads Assessed for Migration" },
-  { end: 3, suffix: "", label: "Clouds: AWS, GCP, Azure" },
-  { end: CERTIFICATIONS.length, suffix: "", label: "Certifications Earned" },
-];
-
+/*
+  Working strengths, each backed by something concrete from the career history in
+  data/profile.js. No self-ratings or unverifiable numbers: evidence over adjectives.
+*/
 const SOFT_SKILLS = [
-  { name: "Leadership & Management", icon: "fas fa-users", rating: 5, description: "Leading cross-functional teams and driving organizational transformation", achievements: ["Led 15+ person teams", "Managed $2M+ budgets", "Reduced delivery time by 40%"] },
-  { name: "Communication & Presentation", icon: "fas fa-comments", rating: 5, description: "Effective stakeholder engagement and technical communication", achievements: ["100+ technical presentations", "C-level stakeholder management", "Cross-cultural teams"] },
-  { name: "Problem Solving & Innovation", icon: "fas fa-lightbulb", rating: 5, description: "Analytical thinking and creative solution development", achievements: ["50+ complex problems solved", "15+ process improvements", "3 patents filed"] },
-  { name: "Collaboration & Teamwork", icon: "fas fa-handshake", rating: 5, description: "Building strong partnerships across diverse teams", achievements: ["Cross-functional collaboration", "Remote team leadership", "Conflict resolution"] },
-  { name: "Mentoring & Development", icon: "fas fa-chalkboard-teacher", rating: 4, description: "Developing talent and fostering continuous learning", achievements: ["Mentored 25+ engineers", "Training program development", "Knowledge transfer"] },
-  { name: "Strategic & Systems Thinking", icon: "fas fa-chess", rating: 5, description: "Long-term planning and architectural decision making", achievements: ["Enterprise architecture", "Technology roadmaps", "Digital transformation"] },
+  { name: "Building platform teams", icon: "fas fa-users", description: "Standing up teams and the ways of working around them.", evidence: ["Built, hired and scaled Platform Engineering and DevSecOps teams at Accenture", "Introduced team standards, runbooks and on-call", "Led onboarding, mentoring and technology training at Wipro"] },
+  { name: "Stakeholder alignment", icon: "fas fa-comments", description: "Turning strategy into something engineers can deliver.", evidence: ["Translating strategic goals into platform roadmaps with architecture, product and engineering leadership", "Working with security and compliance stakeholders on ISO 27001, SOC2 and NIST controls"] },
+  { name: "Architecture & problem solving", icon: "fas fa-lightbulb", description: "Designing foundations that other teams build on.", evidence: ["Multi-account landing zones on AWS and GCP", "Secure reference architecture for agentic AI on AWS Bedrock", "Migration assessment and wave planning under the AWS MAP program"] },
+  { name: "Mentoring", icon: "fas fa-chalkboard-teacher", description: "Growing engineers through real design work.", evidence: ["Mentoring platform engineers through workshops and design reviews", "Fostering an automation-first culture"] },
+  { name: "Governance thinking", icon: "fas fa-chess", description: "Guardrails that keep teams fast and safe.", evidence: ["Allow-list Service Control Policies across an AWS organisation", "Multi-cloud and hybrid governance standards", "Sentinel and OPA policy as code"] },
+  { name: "Cross-industry delivery", icon: "fas fa-handshake", description: "Shipping in different domains and team shapes.", evidence: ["Delivery for global clients across financial services, retail and telecommunications", "Consulting engagements at Cognizant, Accenture and Thoughtworks"] },
 ];
 
 const TABS = [
   { id: "technical", icon: "fas fa-code", label: "Technical Skills" },
   { id: "radar", icon: "fas fa-bullseye", label: "Tech Radar" },
   { id: "responsibilities", icon: "fas fa-star", label: "Responsibilities" },
-  { id: "soft", icon: "fas fa-users", label: "Leadership" },
+  { id: "soft", icon: "fas fa-users", label: "Ways of working" },
   { id: "certifications", icon: "fas fa-certificate", label: "Certifications" },
 ];
 
@@ -91,6 +88,17 @@ const Skills = () => {
   const [search, setSearch] = useState("");
   const [activeRespCategory, setActiveRespCategory] = useState(0);
   const respCategory = RESPONSIBILITY_CATEGORIES[activeRespCategory];
+  const [openSkill, setOpenSkill] = useState(null);
+  const closeSkill = useCallback(() => setOpenSkill(null), []);
+
+  // Focus cards jump to their category in the Technical Skills tab.
+  const showCategory = (id) => {
+    setActiveTab("technical");
+    setSearch("");
+    requestAnimationFrame(() => {
+      document.getElementById(`skills-${id}`)?.scrollIntoView({ block: "start" });
+    });
+  };
 
   const filteredCategories = SKILL_CATEGORIES.map((cat) => ({
     ...cat,
@@ -103,7 +111,7 @@ const Skills = () => {
   return (
     <div className="container">
       <Reveal as="section" style={{ marginBottom: "var(--space-xl)" }}>
-        <FocusAreas />
+        <FocusAreas onSelect={showCategory} />
       </Reveal>
 
       <Reveal as="section" className="section" style={{ paddingTop: 0 }}>
@@ -129,7 +137,7 @@ const Skills = () => {
         {activeTab === "technical" && (
           <div className="stack" style={{ '--gap': 'var(--space-xl)' }}>
             {(search ? filteredCategories : SKILL_CATEGORIES).map((cat) => (
-              <div key={cat.id}>
+              <div key={cat.id} id={`skills-${cat.id}`} className="skills-category">
                 <h3 className="cluster" style={{ '--gap': 'var(--space-2xs)', fontSize: "var(--fs-md)", marginBottom: "var(--space-sm)" }}>
                   <i className={cat.icon} style={{ color: "var(--color-accent)" }} aria-hidden="true"></i> {cat.title}
                 </h3>
@@ -137,7 +145,16 @@ const Skills = () => {
                   {cat.skills.map((skill) => (
                     <div key={skill.name} className={`card card-pad card-hover ${skill.featured ? "skill-featured" : ""}`}>
                       <div className="spread">
-                        <h4 style={{ fontSize: "var(--fs-md)" }}>{skill.name}</h4>
+                        <h4 style={{ fontSize: "var(--fs-md)" }}>
+                          <button
+                            type="button"
+                            className="card-stretch"
+                            aria-haspopup="dialog"
+                            onClick={() => setOpenSkill({ ...skill, category: cat.title })}
+                          >
+                            {skill.name}
+                          </button>
+                        </h4>
                         <span className={`tag ${skill.featured ? "tag-accent" : ""}`}>{skill.featured ? "Core · " : ""}{levelLabel(skill.level)}</span>
                       </div>
                       {skill.experience && (
@@ -145,10 +162,7 @@ const Skills = () => {
                           {skill.experience}
                         </p>
                       )}
-                      <div className="progress" style={{ margin: "var(--space-2xs) 0 var(--space-sm)" }}>
-                        <div className="progress-fill" style={{ width: `${skill.level}%` }}></div>
-                      </div>
-                      <div className="tag-list">
+                      <div className="tag-list" style={{ marginTop: "var(--space-sm)" }}>
                         {skill.tags.map((t) => <span key={t} className="tag">{t}</span>)}
                       </div>
                     </div>
@@ -176,14 +190,6 @@ const Skills = () => {
                 </div>
               ))}
             </div>
-            <div className="stat-grid" style={{ marginTop: "var(--space-lg)" }}>
-              {RESPONSIBILITY_IMPACT.map((m) => (
-                <div key={m.label} className="stat">
-                  <span className="stat-number"><CountUp end={m.end} suffix={m.suffix} /></span>
-                  <span className="stat-label">{m.label}</span>
-                </div>
-              ))}
-            </div>
           </>
         )}
 
@@ -191,16 +197,11 @@ const Skills = () => {
           <div className="grid grid-auto-lg">
             {SOFT_SKILLS.map((skill) => (
               <div key={skill.name} className="card card-pad">
-                <div className="spread" style={{ marginBottom: "var(--space-sm)" }}>
-                  <span className="icon-tile"><i className={skill.icon}></i></span>
-                  <span className="star-rating">
-                    {[...Array(5)].map((_, i) => <i key={i} className={`fas fa-star ${i < skill.rating ? "filled" : ""}`}></i>)}
-                  </span>
-                </div>
+                <span className="icon-tile" style={{ marginBottom: "var(--space-sm)" }}><i className={skill.icon}></i></span>
                 <h3 style={{ fontSize: "var(--fs-md)", marginBottom: "var(--space-2xs)" }}>{skill.name}</h3>
                 <p style={{ fontSize: "var(--fs-sm)", color: "var(--color-text-secondary)", marginBottom: "var(--space-sm)" }}>{skill.description}</p>
                 <ul className="stack" style={{ '--gap': '0.35rem' }}>
-                  {skill.achievements.map((a) => (
+                  {skill.evidence.map((a) => (
                     <li key={a} className="cluster" style={{ '--gap': '0.5rem', fontSize: "var(--fs-sm)", flexWrap: "nowrap", alignItems: "flex-start" }}>
                       <i className="fas fa-check-circle" style={{ color: "var(--color-accent)" }} aria-hidden="true"></i> {a}
                     </li>
@@ -216,25 +217,17 @@ const Skills = () => {
             <div className="grid grid-auto-lg">
               {CERTIFICATIONS.map((cert) => (
                 <div key={cert.name} className="card card-pad">
-                  <div className="spread" style={{ marginBottom: "var(--space-sm)" }}>
-                    <span className="icon-tile"><i className={cert.icon}></i></span>
-                    <span className={`badge ${cert.status === "Active" ? "badge-success" : "badge-neutral"}`}>
-                      <i className="fas fa-check-circle" aria-hidden="true"></i> {cert.status}
-                    </span>
-                  </div>
+                  <span className="icon-tile" style={{ marginBottom: "var(--space-sm)" }}><i className={cert.icon}></i></span>
                   <h3 style={{ fontSize: "var(--fs-sm)", lineHeight: 1.3 }}>{cert.name}</h3>
-                  <p style={{ fontSize: "var(--fs-xs)", color: "var(--color-text-tertiary)", marginTop: "var(--space-2xs)" }}>{cert.issuer} &middot; {cert.year}</p>
+                  <p style={{ fontSize: "var(--fs-xs)", color: "var(--color-text-tertiary)", marginTop: "var(--space-2xs)" }}>{cert.issuer} &middot; earned {cert.year}</p>
                 </div>
               ))}
-            </div>
-            <div className="stat-grid" style={{ marginTop: "var(--space-lg)" }}>
-              <div className="stat"><span className="stat-number"><CountUp end={CERTIFICATIONS.filter((c) => c.status === "Active").length} /></span><span className="stat-label">Active Certifications</span></div>
-              <div className="stat"><span className="stat-number">2022</span><span className="stat-label">Latest Achievement</span></div>
-              <div className="stat"><span className="stat-number"><CountUp end={CERTIFICATIONS.length} /></span><span className="stat-label">Total Earned</span></div>
             </div>
           </>
         )}
       </Reveal>
+
+      <SkillModal skill={openSkill} onClose={closeSkill} />
     </div>
   );
 };

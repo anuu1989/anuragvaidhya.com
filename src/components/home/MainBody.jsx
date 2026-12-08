@@ -17,13 +17,28 @@ const MainBody = () => (
             Currently at {CURRENT_ROLE.company}
           </span>
 
+          <Link to="/contact" className="hero-sticker" aria-label="Open to a chat: get in touch">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs>
+                <path id="sticker-ring" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
+              </defs>
+              <text>
+                <textPath href="#sticker-ring" textLength="272">OPEN TO A CHAT ✺ CLOUD ✺ PLATFORM ✺ </textPath>
+              </text>
+            </svg>
+            <i className="fas fa-arrow-right hero-sticker-arrow" aria-hidden="true"></i>
+          </Link>
+
           <h1 className="hero-title">
             <span className="hero-title-line">{FirstName}</span>
             <span className="hero-title-line gradient-text">{LastName}.</span>
           </h1>
 
           <p className="hero-lede">
-            I design, automate and secure <strong>enterprise cloud platforms</strong> on AWS, GCP and Azure, with Kubernetes, Terraform and DevSecOps built in.
+            I build <strong>secure, automated cloud platforms</strong> on AWS, GCP and Azure, from the landing zone up to the delivery pipeline.
+            <span className="hero-lede-muted">
+              Governance and guardrails, container platforms, infrastructure as code, delivery pipelines, supply-chain security, observability and secure AI platforms.
+            </span>
           </p>
 
           <ul className="hero-focus" aria-label="Core focus">
@@ -58,7 +73,7 @@ const MainBody = () => (
     <div className="marquee" aria-hidden="true">
       <div className="marquee-track">
         {[...MARQUEE, ...MARQUEE].map((name, i) => (
-          <span key={`${name}-${i}`} className="marquee-item">{name}<span className="marquee-sep">✦</span></span>
+          <span key={`${name}-${i}`} className="marquee-item">{name}<span className="marquee-sep">/</span></span>
         ))}
       </div>
     </div>
