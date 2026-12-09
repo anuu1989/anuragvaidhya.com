@@ -3,11 +3,11 @@
   Consumed by the career timeline, tech radar, interactive terminal,
   command palette search, and the home bento grid.
 */
-import Wipro from "../editable-stuff/asset/images/wipro.jpg";
-import Cognizant from "../editable-stuff/asset/images/cognizant.jpg";
-import Accenture from "../editable-stuff/asset/images/accenture.jpg";
-import Thoughtworks from "../editable-stuff/asset/images/thoughtworks.png";
-import AusPost from "../editable-stuff/asset/images/auspost.png";
+import Wipro from "../editable-stuff/asset/images/wipro.webp";
+import Cognizant from "../editable-stuff/asset/images/cognizant.webp";
+import Accenture from "../editable-stuff/asset/images/accenture.webp";
+import Thoughtworks from "../editable-stuff/asset/images/thoughtworks.webp";
+import AusPost from "../editable-stuff/asset/images/auspost.webp";
 
 export const CONTACT_EMAIL = "anuragvaidhya786@gmail.com";
 export const LOCATION = { city: "Melbourne", country: "Australia", timeZone: "Australia/Melbourne" };
@@ -47,7 +47,7 @@ export const DOMAINS = [
 export const EXPERIENCES = [
   {
     id: "wipro",
-    company: "Wipro Technologies", logo: Wipro, color: "#4A90E2",
+    company: "Wipro Technologies", logo: Wipro, logoSize: [64, 64], color: "#4A90E2",
     position: "DevSecOps Engineer & Various Engineering Roles",
     department: "Cloud · CI/CD · Security",
     start: "2011-02", end: "2020-02", duration: "Feb 2011 – Feb 2020",
@@ -62,7 +62,7 @@ export const EXPERIENCES = [
   },
   {
     id: "cognizant",
-    company: "Cognizant Technology Solutions", logo: Cognizant, color: "#00A1C9",
+    company: "Cognizant Technology Solutions", logo: Cognizant, logoSize: [64, 64], color: "#00A1C9",
     position: "Senior DevSecOps Engineer | Platform Engineer",
     department: "Cloud Migration · Platform",
     start: "2020-02", end: "2022-06", duration: "Feb 2020 – Jun 2022",
@@ -79,7 +79,7 @@ export const EXPERIENCES = [
   },
   {
     id: "accenture",
-    company: "Accenture Australia", logo: Accenture, color: "#A100FF",
+    company: "Accenture Australia", logo: Accenture, logoSize: [128, 64], color: "#A100FF",
     position: "DevSecOps & Platform Engineering Lead",
     department: "DevSecOps · Platform Engineering",
     start: "2022-06", end: "2025-08", duration: "Jun 2022 – Aug 2025",
@@ -97,7 +97,7 @@ export const EXPERIENCES = [
   },
   {
     id: "thoughtworks",
-    company: "Thoughtworks Australia", logo: Thoughtworks, color: "#FF6B35",
+    company: "Thoughtworks Australia", logo: Thoughtworks, logoSize: [400, 64], color: "#FF6B35",
     position: "DevSecOps & Cloud Platform Engineering Lead",
     department: "AI Platforms · DevSecOps",
     start: "2025-08", end: "2025-11", duration: "Aug 2025 – Nov 2025",
@@ -114,7 +114,7 @@ export const EXPERIENCES = [
   },
   {
     id: "auspost",
-    company: "Australia Post", logo: AusPost, color: "#E31E24",
+    company: "Australia Post", short: "AusPost", logo: AusPost, logoSize: [96, 64], color: "#E31E24",
     position: "Senior Platform Engineer",
     department: "Cloud Platform · Governance",
     start: "2026-01", end: null, duration: "Jan 2026 – Present",

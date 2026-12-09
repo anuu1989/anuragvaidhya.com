@@ -88,7 +88,7 @@ const CareerTimeline = () => {
               onClick={() => jumpTo(e.id)}
               title={`${e.company} · ${formatTenure(e.months)}`}
             >
-              <span className="tenure-seg-label">{e.company.split(" ")[0]}</span>
+              <span className="tenure-seg-label">{e.short || e.company.split(" ")[0]}</span>
             </button>
           ))}
         </div>
@@ -132,7 +132,7 @@ const CareerTimeline = () => {
               </div>
               <article className="card ct-card">
                 <button className="ct-head" onClick={() => toggle(e.id)} aria-expanded={isOpen} aria-controls={`ct-body-${e.id}`}>
-                  <span className="company-logo-frame ct-logo"><img src={e.logo} alt="" className="company-logo" /></span>
+                  <span className="company-logo-frame ct-logo"><img src={e.logo} alt="" className="company-logo" width={e.logoSize[0] / 2} height={e.logoSize[1] / 2} loading="lazy" decoding="async" /></span>
                   <span className="ct-head-text">
                     <span className="ct-company">
                       {e.company}

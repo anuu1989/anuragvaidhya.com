@@ -134,24 +134,24 @@
   display: block;
   width: fit-content;
   padding-bottom: 0.06em;
-  font-variation-settings: 'SOFT' 30, 'WONK' 0;
   animation: hero-rise 900ms var(--ease-out) both;
-  transition: font-variation-settings 500ms var(--ease-out), font-weight 500ms var(--ease-out);
+  transition: font-weight 500ms var(--ease-out);
 }
 
-/* Variable-font flex: the name goes soft and wonky under the cursor */
+/* Variable-font flex: the name thickens under the cursor (wght axis) */
 .hero-title-line:hover {
   font-weight: 700;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
 }
 
 .hero-title-line:nth-child(2) {
   animation-delay: 120ms;
 }
 
+/* Starts fully opaque and only partly clipped: the hero text is the LCP
+   candidate, and the browser won't count LCP while it is invisible. */
 @keyframes hero-rise {
-  from { opacity: 0; transform: translateY(0.35em); clip-path: inset(0 0 100% 0); }
-  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 -10% 0); }
+  from { transform: translateY(0.35em); clip-path: inset(0 0 35% 0); }
+  to { transform: translateY(0); clip-path: inset(0 0 -10% 0); }
 }
 
 .hero-lede {
@@ -500,4 +500,11 @@
   .term {
     font-size: 0.72rem;
   }
+}
+
+/* MainBody adds .is-offscreen when the hero leaves the viewport: stop the
+   infinite loops so idle tabs and long scrolls don't keep animating. */
+.hero.is-offscreen .marquee-track,
+.hero.is-offscreen .hero-sticker > svg {
+  animation-play-state: paused;
 }

@@ -1,11 +1,17 @@
 /* Global reset lives in styles/base.css (loaded via App.css). This file only
-   prevents a flash of unstyled content before the app bundle paints. */
+   paints the right page colour before the app bundle loads. Keep these in step
+   with --color-bg in styles/tokens.css. The inline script in index.html sets
+   data-theme before first paint, so a saved theme choice wins over the OS. */
 html {
-  background: #faf9ff;
+  background: #f3efe6;
 }
 
 @media (prefers-color-scheme: dark) {
-  html {
-    background: #07060d;
+  html:not([data-theme="light"]) {
+    background: #12110d;
   }
+}
+
+html[data-theme="dark"] {
+  background: #12110d;
 }

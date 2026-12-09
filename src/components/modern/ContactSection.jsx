@@ -3,6 +3,7 @@ import Reveal from '../Reveal';
 import { web3formsAccessKey } from '../../editable-stuff/configurations.json';
 import { CONTACT_EMAIL, LINKS, LOCATION } from '../../data/profile';
 import { copyWithToast } from '../../lib/toast';
+import "../../styles/contact.css";
 
 const MAX_MESSAGE = 1000;
 const MIN_MESSAGE = 20;

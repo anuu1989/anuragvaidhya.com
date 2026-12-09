@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import PageHeader from "../components/PageHeader";
 import { gitHubUsername } from "../editable-stuff/configurations.json";
+import "../styles/status.css";
 
 /* Build metadata injected by vite.config.js (see `define`). */
 /* global __BUILD_INFO__ */

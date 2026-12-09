@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Reveal from "../Reveal";
 import { resolveEvidence } from "../../data/work";
 import { CERTIFICATIONS } from "../../data/profile";
+import "../../styles/leadership.css";
 
 const PRINCIPLES = [
   { icon: "fas fa-users", title: "Empowerment", desc: "Enabling team members to take ownership and make decisions" },

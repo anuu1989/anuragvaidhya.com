@@ -1,0 +1,325 @@
+/* 404 page. Imported by NotFound.jsx, which is lazy-loaded. Its reduced-motion
+   overrides stay in errors.css alongside the crash screen's. */
+
+/* ---------- 404 ---------- */
+.nf {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: calc(var(--nav-height) + var(--space-lg)) 0 var(--space-2xl);
+  overflow: hidden;
+}
+
+.nf-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.nf-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0.5;
+  animation: nf-twinkle 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -0.37s);
+}
+
+.nf-star:nth-child(3n) { background: var(--color-accent-2); width: 2px; height: 2px; }
+
+@keyframes nf-twinkle {
+  50% { opacity: 0.1; transform: scale(0.6); }
+}
+
+.nf-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: center;
+  width: 100%;
+}
+
+.nf-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-full);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+
+.nf-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-danger);
+  box-shadow: 0 0 0 4px var(--color-danger-soft);
+}
+
+/* Big glitching 404 */
+.nf-code {
+  position: relative;
+  font-size: clamp(7rem, 4rem + 14vw, 15rem);
+  line-height: 0.85;
+  letter-spacing: -0.07em;
+  margin: var(--space-md) 0 var(--space-sm);
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  user-select: none;
+}
+
+.nf-code::before,
+.nf-code::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0.7;
+}
+
+.nf-code::before {
+  animation: nf-glitch-a 3.2s infinite steps(1);
+  text-shadow: none;
+  filter: hue-rotate(60deg);
+}
+
+.nf-code::after {
+  animation: nf-glitch-b 3.2s infinite steps(1);
+  filter: hue-rotate(-60deg);
+}
+
+.nf-title {
+  font-size: var(--fs-xl);
+  margin-bottom: var(--space-xs);
+}
+
+.nf-sub {
+  color: var(--color-text-secondary);
+  max-width: 46ch;
+  margin-bottom: var(--space-md);
+}
+
+.nf-path {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  word-break: break-all;
+}
+
+.nf-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: var(--space-md);
+}
+
+.nf-suggest-label {
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+.nf-suggest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: 1px solid transparent;
+  transition: border-color var(--duration-fast);
+}
+
+.nf-suggest-link:hover {
+  border-color: var(--color-accent);
+}
+
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-lg);
+}
+
+.nf-kbd {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 5px;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-tertiary);
+}
+
+.nf-popular {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-md);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.nf-popular a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.nf-popular a i {
+  font-size: 0.7em;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.nf-popular a:hover {
+  color: var(--color-accent);
+}
+
+.nf-popular a:hover i {
+  transform: translateX(3px);
+}
+
+/* Orbit illustration + terminal */
+.nf-visual {
+  position: relative;
+  min-height: 460px;
+  display: grid;
+  place-items: center;
+}
+
+.nf-planet {
+  position: relative;
+  margin-bottom: 150px;
+  z-index: 1;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 3.2rem;
+  color: #fff;
+  background: var(--gradient-brand);
+  border: 1px solid var(--color-text);
+  box-shadow: var(--shadow-glow);
+  animation: float-y 6s ease-in-out infinite;
+}
+
+.nf-orbit {
+  position: absolute;
+  top: calc(50% - 75px);
+  left: 50%;
+  border-radius: 50%;
+  border: 1px dashed var(--color-border-strong);
+  animation: nf-spin linear infinite;
+}
+
+.nf-orbit-1 { width: 300px; height: 300px; margin: -150px 0 0 -150px; animation-duration: 18s; }
+.nf-orbit-2 { width: 400px; height: 400px; margin: -200px 0 0 -200px; animation-duration: 32s; animation-direction: reverse; }
+
+.nf-sat {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  margin-left: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.nf-sat i { transform: rotate(90deg); }
+
+.nf-moon {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--color-accent-2);
+  box-shadow: 0 0 18px var(--color-accent-2);
+}
+
+@keyframes nf-spin {
+  to { transform: rotate(360deg); }
+}
+
+.nf-term {
+  position: absolute;
+  z-index: 2;
+  right: -4%;
+  bottom: 0;
+  width: min(380px, 92%);
+  border-radius: var(--radius-md);
+  background: #14130f;
+  border: 1px solid #000;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.nf-term-bar {
+  display: flex;
+  gap: 6px;
+  padding: 0.6rem 0.8rem;
+  background: #1d1b16;
+  border-bottom: 1px solid #2e2b23;
+}
+
+.nf-term-bar span { width: 9px; height: 9px; border: 1px solid #4a463a; }
+.nf-term-bar span:nth-child(1) { background: #ff8a4c; border-color: #ff8a4c; }
+
+.nf-term-body {
+  margin: 0;
+  padding: 0.85rem 1rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #d9d1bf;
+}
+
+.nf-cmd { color: #ece6d6; }
+.nf-dim { color: #918a76; }
+.nf-err { color: #ff8f8f; }
+
+@media (max-width: 900px) {
+  .nf-grid { grid-template-columns: 1fr; }
+  .nf-visual { min-height: 420px; }
+  .nf-orbit-2 { display: none; }
+  .nf-term { right: 50%; transform: translateX(50%); }
+}
+
+@media (max-width: 520px) {
+  .nf-visual { min-height: 320px; }
+  .nf-orbit-1 { width: 220px; height: 220px; margin: -110px 0 0 -110px; }
+  .nf-planet { width: 110px; height: 110px; font-size: 2.4rem; margin-bottom: 0; }
+  .nf-orbit { top: 50%; }
+  .nf-term { display: none; }
+}

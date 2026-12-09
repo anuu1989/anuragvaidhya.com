@@ -1,0 +1,279 @@
+/* Landing zone diagram. Imported by the component that uses it, so Vite ships it in that route's chunk. */
+
+/* ---------- Landing zone diagram ---------- */
+.lz {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.lz-diagram {
+  position: relative;
+  padding-top: var(--space-xl);
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.lz-fig {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
+.lz-root-row {
+  display: flex;
+  justify-content: center;
+  position: relative;
+  padding-bottom: var(--space-lg);
+}
+
+/* Connector: root down to the OU bus */
+.lz-root-row::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: var(--space-lg);
+  border-left: 1.5px dashed var(--color-border-strong);
+}
+
+.lz-ous {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1.5px dashed var(--color-border-strong);
+}
+
+.lz-ou {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.lz-ou::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(-1 * var(--space-md) - 1.5px);
+  height: var(--space-md);
+  border-left: 1.5px dashed var(--color-border-strong);
+}
+
+.lz-ou.selected {
+  border-color: var(--color-accent);
+}
+
+.lz-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.lz-node {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.lz-node:hover {
+  border-color: var(--color-text);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--color-text);
+}
+
+.lz-node:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.lz-node.selected {
+  border-color: var(--color-accent);
+  box-shadow: 3px 3px 0 var(--color-accent);
+  transform: translate(-1px, -1px);
+}
+
+.lz-node-label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lz-node-sub {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-text-tertiary);
+}
+
+.lz-root {
+  width: auto;
+  min-width: 220px;
+  align-items: center;
+  text-align: center;
+}
+
+.lz-ou-head {
+  border-style: none;
+  background: transparent;
+  padding: 0.25rem 0.35rem;
+}
+
+.lz-ou-head .lz-node-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lz-ou-head:hover,
+.lz-ou-head.selected {
+  box-shadow: none;
+  transform: none;
+}
+
+.lz-ou-head.selected .lz-node-label {
+  color: var(--color-accent);
+}
+
+.lz-account {
+  font-size: var(--fs-sm);
+}
+
+.lz-detail {
+  position: sticky;
+  top: calc(var(--nav-height) + var(--space-md));
+}
+
+.lz-kind {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.lz-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  margin: var(--space-3xs) 0 var(--space-xs);
+}
+
+.lz-summary {
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-md);
+}
+
+.lz-sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: var(--space-md) 0 var(--space-xs);
+}
+
+.lz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lz-controls li {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  font-size: var(--fs-xs);
+}
+
+.lz-evidence {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.lz-evidence li {
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-border-strong);
+}
+
+.lz-ev-co {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+
+.lz-ev-now {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--color-accent);
+}
+
+.lz-ev-text {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  margin-top: 2px;
+}
+
+.lz-empty {
+  color: var(--color-text-tertiary);
+  font-style: italic;
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+.lz-more {
+  display: inline-block;
+  margin-top: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+@media (max-width: 960px) {
+  .lz { grid-template-columns: 1fr; }
+  .lz-detail { position: static; }
+}
+
+@media (max-width: 640px) {
+  .lz-ous { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: none; }
+  .lz-ou::before { display: none; }
+  .lz-root-row::after { display: none; }
+  .lz-root-row { padding-bottom: var(--space-sm); }
+  .lz-ous { padding-top: 0; }
+}

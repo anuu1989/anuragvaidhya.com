@@ -7,6 +7,7 @@ import { LanguageBar } from "../components/github/GitHubStats";
 import FocusAreas from "../components/skills/FocusAreas";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { useGitHub, fetchRepos } from "../hooks/useGitHub";
+import { useIntersectionObserver } from "../hooks/useIntersectionObserver";
 import {
   CURRENT_ROLE, EXPERIENCES, CERTIFICATIONS, LOCATION,
   yearsOfExperience, tenureMonths, formatTenure,
@@ -34,7 +35,9 @@ const useLocalClock = (timeZone) => {
 
 const HomePage = () => {
   useDocumentTitle("Cloud, Platform Engineering & DevSecOps", "Anurag Vaidhya — AWS-first cloud, platform engineering, DevOps and DevSecOps.");
-  const { data: repos, error: reposError } = useGitHub(fetchRepos);
+  // The GitHub tiles sit below the hero: fetch once the section is near the viewport.
+  const [glanceRef, glanceNear] = useIntersectionObserver({ rootMargin: "300px", triggerOnce: true });
+  const { data: repos, error: reposError } = useGitHub(glanceNear ? fetchRepos : null);
   const clock = useLocalClock(LOCATION.timeZone);
 
   const recentRepos = useMemo(
@@ -47,7 +50,7 @@ const HomePage = () => {
     <div>
       <MainBody />
 
-      <section className="section container">
+      <section ref={glanceRef} className="section container">
         <div className="section-header">
           <span className="section-kicker">{"// at a glance"}</span>
           <h2 className="section-title">The short version.</h2>
@@ -56,7 +59,7 @@ const HomePage = () => {
         <Reveal className="bento" stagger>
           {/* Intro */}
           <Link to="/about" className="card card-hover bento-tile bento-intro">
-            <img src="/profile.webp" alt="Anurag Vaidhya" className="bento-avatar" width={88} height={88} loading="lazy" decoding="async" />
+            <img src="/profile-176.webp" srcSet="/profile-176.webp 176w, /profile-440.webp 440w" sizes="88px" alt="Anurag Vaidhya" className="bento-avatar" width={88} height={88} loading="lazy" decoding="async" />
             <div>
               <h3 className="bento-intro-title">I build the cloud platforms <span className="gradient-text">other teams build on.</span></h3>
               <p className="bento-muted">
@@ -70,7 +73,7 @@ const HomePage = () => {
           {/* Current role */}
           <Link to="/experience" className="card card-hover bento-tile bento-role">
             <span className="bento-label">Currently</span>
-            <span className="company-logo-frame"><img src={CURRENT_ROLE.logo} alt="" className="company-logo" /></span>
+            <span className="company-logo-frame"><img src={CURRENT_ROLE.logo} alt="" className="company-logo" width={CURRENT_ROLE.logoSize[0] / 2} height={CURRENT_ROLE.logoSize[1] / 2} decoding="async" /></span>
             <div>
               <strong className="bento-strong">{CURRENT_ROLE.company}</strong>
               <p className="bento-muted bento-small">{CURRENT_ROLE.position}</p>
