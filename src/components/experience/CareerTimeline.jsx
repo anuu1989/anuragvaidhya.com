@@ -88,7 +88,7 @@ const CareerTimeline = () => {
               onClick={() => jumpTo(e.id)}
               title={`${e.company} · ${formatTenure(e.months)}`}
             >
-              <span className="tenure-seg-label">{e.company.split(" ")[0]}</span>
+              <span className="tenure-seg-label">{e.short || e.company.split(" ")[0]}</span>
             </button>
           ))}
         </div>

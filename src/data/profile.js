@@ -114,7 +114,7 @@ export const EXPERIENCES = [
   },
   {
     id: "auspost",
-    company: "Australia Post", logo: AusPost, color: "#E31E24",
+    company: "Australia Post", short: "AusPost", logo: AusPost, color: "#E31E24",
     position: "Senior Platform Engineer",
     department: "Cloud Platform · Governance",
     start: "2026-01", end: null, duration: "Jan 2026 – Present",
