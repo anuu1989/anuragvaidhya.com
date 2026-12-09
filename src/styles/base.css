@@ -34,7 +34,6 @@ h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-display);
   font-weight: 600;
   font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 30, 'WONK' 0;
   line-height: var(--lh-tight);
   letter-spacing: -0.02em;
 }

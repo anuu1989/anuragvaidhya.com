@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LANDING_ZONE, resolveEvidence } from "../../data/work";
+import "../../styles/landing-zone.css";
 
 const buildNodes = () => {
   const map = { [LANDING_ZONE.root.id]: { ...LANDING_ZONE.root, kind: "Organisation root" } };

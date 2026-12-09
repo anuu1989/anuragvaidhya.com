@@ -132,7 +132,7 @@ const CareerTimeline = () => {
               </div>
               <article className="card ct-card">
                 <button className="ct-head" onClick={() => toggle(e.id)} aria-expanded={isOpen} aria-controls={`ct-body-${e.id}`}>
-                  <span className="company-logo-frame ct-logo"><img src={e.logo} alt="" className="company-logo" /></span>
+                  <span className="company-logo-frame ct-logo"><img src={e.logo} alt="" className="company-logo" width={e.logoSize[0] / 2} height={e.logoSize[1] / 2} loading="lazy" decoding="async" /></span>
                   <span className="ct-head-text">
                     <span className="ct-company">
                       {e.company}

@@ -1,0 +1,153 @@
+/* Status page. Imported by the component that uses it, so Vite ships it in that route's chunk. */
+
+/* ---------- Status ---------- */
+.status-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.status-wrap > * {
+  width: 100%;
+  max-width: 860px;
+}
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.status-banner > div {
+  flex: 1;
+}
+
+.status-banner.is-ok { border-color: var(--color-success); }
+.status-banner.is-degraded { border-color: #c98a10; }
+.status-banner.is-down { border-color: var(--color-danger); }
+
+.status-headline {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  margin: 0;
+}
+
+.status-sub {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+}
+
+.status-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-border-strong);
+}
+
+.status-dot.is-ok { background: var(--color-success); }
+.status-dot.is-degraded { background: #c98a10; }
+.status-dot.is-down { background: var(--color-danger); }
+.status-dot.is-pending { animation: status-blink 1s ease-in-out infinite; }
+
+@keyframes status-blink {
+  50% { opacity: 0.3; }
+}
+
+.status-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.status-row + .status-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.status-row-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.status-row-label {
+  font-weight: 600;
+}
+
+.status-row-detail {
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+  margin: 0;
+}
+
+.status-row-value {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.status-pill {
+  min-width: 92px;
+  text-align: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--color-border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.status-pill.is-ok { border-color: var(--color-success); color: var(--color-success); }
+.status-pill.is-degraded { border-color: #c98a10; color: #c98a10; }
+.status-pill.is-down { border-color: var(--color-danger); color: var(--color-danger); }
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-md);
+}
+
+.status-meta-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+  margin: 0 0 var(--space-xs);
+}
+
+.status-meta dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.3rem var(--space-sm);
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.status-meta dt {
+  color: var(--color-text-tertiary);
+}
+
+.status-meta dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .status-row { flex-wrap: wrap; }
+  .status-row-value { order: 3; margin-left: calc(12px + var(--space-sm)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot.is-pending { animation: none; }
+}

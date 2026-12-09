@@ -12,13 +12,17 @@ import AnnouncementBanner from "./components/AnnouncementBanner";
 import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
 import ShortcutsModal from "./components/ShortcutsModal";
-import NotFound from "./components/NotFound";
 import { useCommandPalette } from "./hooks/useCommandPalette";
 import { useShortcutsHelp } from "./hooks/useShortcutsHelp";
 import { useAnalytics } from "./hooks/useAnalytics";
 import { useSpotlight } from "./hooks/useSpotlight";
 
-const HomePage = lazy(() => import("./pages/HomePage"));
+// Home is the most common entry point: bundle it with the app so the hero does
+// not wait on a second chunk. Every other route stays lazy.
+import HomePage from "./pages/HomePage";
+
+// 404 is lazy so its styles (not-found.css) ship in their own chunk.
+const NotFound = lazy(() => import("./components/NotFound"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ExperiencePage = lazy(() => import("./pages/ExperiencePage"));
 const LeadershipPage = lazy(() => import("./pages/LeadershipPage"));
@@ -60,7 +64,7 @@ const AppRouter = () => {
       <ShortcutsModal isOpen={shortcutsHelp.isOpen} onClose={shortcutsHelp.close} />
 
       <Routes>
-        <Route path="/" element={withPage(HomePage)} />
+        <Route path="/" element={<PageWrapper><HomePage /></PageWrapper>} />
         <Route path="/about" element={withPage(AboutPage)} />
         <Route path="/experience" element={withPage(ExperiencePage)} />
         <Route path="/responsibilities" element={<Navigate to="/skills" replace />} />
@@ -80,7 +84,7 @@ const AppRouter = () => {
           </>
         )}
 
-        <Route path="*" element={<PageWrapper><NotFound onSearch={commandPalette.open} /></PageWrapper>} />
+        <Route path="*" element={<PageWrapper><Suspense fallback={<LoadingSpinner />}><NotFound onSearch={commandPalette.open} /></Suspense></PageWrapper>} />
       </Routes>
 
       <Footer />

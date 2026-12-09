@@ -43,6 +43,7 @@ jobs:
           ls -la build/
           test -f build/index.html
           test -f build/404.html
+          test -f build/about.html
           grep -q 'assets/index-' build/index.html
 
       - name: Deploy to GitHub Pages 🚀

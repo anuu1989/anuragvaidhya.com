@@ -21,33 +21,49 @@ const MORE = [
   { to: "/status", label: "Status", icon: "fas fa-heart-pulse", desc: "Live site health" },
 ];
 
-const useScrollProgress = () => {
-  const [state, setState] = useState({ progress: 0, scrolled: false });
+/*
+  Scroll progress without re-rendering: the bar's transform is written straight
+  to the DOM each frame, and React state changes only when `scrolled` flips.
+  scrollHeight is cached and refreshed by a ResizeObserver, not read per frame.
+*/
+const useScrollProgress = (barRef) => {
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     let raf = 0;
+    let max = 0;
+    const measure = () => {
+      max = document.documentElement.scrollHeight - window.innerHeight;
+    };
     const update = () => {
       raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setState({
-        progress: max > 0 ? Math.min(window.scrollY / max, 1) : 0,
-        scrolled: window.scrollY > 12,
-      });
+      const y = window.scrollY;
+      const progress = max > 0 ? Math.min(y / max, 1) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+      setScrolled(y > 12);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
+    measure();
     update();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(onResize) : null;
+    ro?.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", onResize);
     return () => {
+      ro?.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [barRef]);
 
-  return state;
+  return scrolled;
 };
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -74,7 +90,8 @@ const toggleWithReveal = (event, toggleTheme) => {
 const Navbar = ({ onOpenCommandPalette }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMoreOpen, setIsMoreOpen] = useState(false);
-  const { progress, scrolled } = useScrollProgress();
+  const progressRef = useRef(null);
+  const scrolled = useScrollProgress(progressRef);
   const { resolvedTheme, toggleTheme } = useTheme();
   const location = useLocation();
   const moreRef = useRef(null);
@@ -237,7 +254,7 @@ const Navbar = ({ onOpenCommandPalette }) => {
             </button>
           </div>
         </div>
-        <div className="navbar-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true"></div>
+        <div ref={progressRef} className="navbar-progress" aria-hidden="true"></div>
       </nav>
 
       <div

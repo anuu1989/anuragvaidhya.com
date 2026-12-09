@@ -31,13 +31,14 @@ const writeCache = (key, data) => {
   }
 };
 
-const cachedFetch = (key, url) => {
+const cachedFetch = (key, url, shape = (data) => data) => {
   const cached = readCache(key);
   if (cached) return Promise.resolve(cached);
   if (!inflight[key]) {
     inflight[key] = fetch(url, { headers: { Accept: "application/vnd.github+json" } })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`GitHub API error: ${res.status}`))))
-      .then((data) => {
+      .then((raw) => {
+        const data = shape(raw);
         writeCache(key, data);
         return data;
       })
@@ -48,10 +49,19 @@ const cachedFetch = (key, url) => {
   return inflight[key];
 };
 
+// Only the fields the site reads. Full repo objects are large; trimming them keeps
+// the sessionStorage cache small and parsing cheap.
+const REPO_FIELDS = [
+  "id", "name", "description", "language", "topics", "homepage", "html_url",
+  "stargazers_count", "forks_count", "updated_at", "pushed_at",
+];
+const slimRepos = (repos) =>
+  Array.isArray(repos)
+    ? repos.filter((r) => !r.fork).map((r) => Object.fromEntries(REPO_FIELDS.map((f) => [f, r[f]])))
+    : [];
+
 export const fetchRepos = () =>
-  cachedFetch("repos", `${API}/users/${gitHubUsername}/repos?per_page=100&sort=updated`).then((repos) =>
-    Array.isArray(repos) ? repos.filter((r) => !r.fork) : []
-  );
+  cachedFetch("repos2", `${API}/users/${gitHubUsername}/repos?per_page=100&sort=updated`, slimRepos);
 
 export const fetchProfile = () => cachedFetch("profile", `${API}/users/${gitHubUsername}`);
 
@@ -60,11 +70,16 @@ export const fetchEvents = () =>
     Array.isArray(e) ? e : []
   );
 
-/** Generic hook: `useGitHub(fetchRepos)` → { data, error, loading } */
+/**
+ * Generic hook: `useGitHub(fetchRepos)` → { data, error, loading }.
+ * Pass `null` as the fetcher to hold off fetching (for example until the
+ * consuming section is near the viewport).
+ */
 export const useGitHub = (fetcher) => {
   const [state, setState] = useState({ data: null, error: null, loading: true });
 
   useEffect(() => {
+    if (!fetcher) return undefined;
     let cancelled = false;
     fetcher()
       .then((data) => !cancelled && setState({ data, error: null, loading: false }))

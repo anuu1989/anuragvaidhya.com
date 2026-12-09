@@ -1,4 +1,5 @@
 import React from "react";
+import { useIntersectionObserver } from "../../hooks/useIntersectionObserver";
 import { Link } from "react-router-dom";
 import InteractiveTerminal from "./InteractiveTerminal";
 import { FirstName, LastName, icons } from "../../editable-stuff/configurations.json";
@@ -7,8 +8,12 @@ import { CURRENT_ROLE, ALL_SKILLS, FOCUS_AREAS } from "../../data/profile";
 // Focus items lead (AWS → GCP → Azure → platform → DevOps → DevSecOps), then the rest of the toolkit.
 const MARQUEE = Array.from(new Set([...FOCUS_AREAS.flatMap((f) => f.items), ...ALL_SKILLS.map((s) => s.name)]));
 
-const MainBody = () => (
-  <section className="hero">
+const MainBody = () => {
+  // Pause the looping marquee and sticker once the hero scrolls out of view.
+  const [heroRef, heroVisible] = useIntersectionObserver({ threshold: 0 });
+
+  return (
+  <section ref={heroRef} className={`hero ${heroVisible ? "" : "is-offscreen"}`}>
     <div className="container">
       <div className="hero-grid">
         <div className="hero-inner">
@@ -78,6 +83,7 @@ const MainBody = () => (
       </div>
     </div>
   </section>
-);
+  );
+};
 
 export default MainBody;

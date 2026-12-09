@@ -60,12 +60,15 @@ const AboutSection = () => {
 
   return (
   <div className="container">
-    <Reveal className="section" style={{ paddingTop: 0 }}>
+    <div className="section" style={{ paddingTop: 0 }}>
       <div className="about-hero-grid">
         <img
-          src="/profile.webp"
+          src="/profile-440.webp"
+          srcSet="/profile-440.webp 440w, /profile-640.webp 640w"
+          sizes="(max-width: 700px) 200px, 220px"
           width={220}
           height={220}
+          fetchPriority="high"
           decoding="async"
           alt="Anurag Vaidhya"
           style={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover', borderRadius: 'var(--radius-lg)', border: '1px solid var(--color-border)' }}
@@ -101,7 +104,7 @@ const AboutSection = () => {
           </div>
         </div>
       </div>
-    </Reveal>
+    </div>
 
     <Reveal as="section" className="section-sm stack" style={{ '--gap': 'var(--space-sm)', maxWidth: 760 }}>
       {SUMMARY.map((para) => (

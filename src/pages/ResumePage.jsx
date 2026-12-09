@@ -3,6 +3,7 @@ import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import {
   EXPERIENCES, SUMMARY, SKILL_CATEGORIES, CERTIFICATIONS, CONTACT_EMAIL, LINKS, LOCATION, CURRENT_ROLE,
 } from "../data/profile";
+import "../styles/resume.css";
 
 /* A resume generated from the same data as the rest of the site, styled to print cleanly. */
 const ResumePage = () => {

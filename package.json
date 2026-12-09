@@ -14,6 +14,7 @@
     "start": "vite",
     "prebuild": "node scripts/check-node.cjs",
     "build": "vite build",
+    "postbuild": "node scripts/spa-routes.mjs",
     "prepreview": "node scripts/check-node.cjs",
     "preview": "vite preview --port 3000",
     "serve": "vite preview --port 3000",

@@ -1,0 +1,181 @@
+/* Leadership page: styles + engineering manager. Imported by the component that uses it, so Vite ships it in that route's chunk. */
+
+/* ---------- Leadership: styles + engineering manager ---------- */
+.lead-styles-head {
+  max-width: 680px;
+  margin-bottom: var(--space-lg);
+}
+
+.lead-styles-head p {
+  color: var(--color-text-secondary);
+  margin-top: var(--space-xs);
+}
+
+.lead-styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-2xl);
+}
+
+.lead-style {
+  position: relative;
+}
+
+.lead-style-num {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.lead-style-name {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: 1.05;
+  margin: var(--space-3xs) 0 var(--space-xs);
+}
+
+.lead-style-tag {
+  color: var(--color-text-secondary);
+  margin: 0 0 var(--space-sm);
+}
+
+.lead-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.lead-traits li {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.lead-sub {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+  margin: var(--space-md) 0 var(--space-xs);
+}
+
+.lead-evidence {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.lead-evidence li {
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-border-strong);
+  font-size: var(--fs-sm);
+}
+
+.lead-ev-text {
+  display: block;
+  color: var(--color-text);
+}
+
+.lead-ev-co {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-tertiary);
+  margin-top: 2px;
+}
+
+.em-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-md);
+}
+
+.em-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xs);
+}
+
+.em-card-head h3 {
+  font-size: var(--fs-md);
+  margin: 0;
+}
+
+.em-desc {
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  margin: 0 0 var(--space-sm);
+}
+
+.em-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: var(--space-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-secondary);
+}
+
+.em-note i {
+  color: var(--color-accent);
+}
+
+.em-90 {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  counter-reset: none;
+}
+
+.em-phase {
+  position: relative;
+  border-top: 3px solid var(--color-text) !important;
+}
+
+.em-phase:first-child {
+  border-top-color: var(--color-accent) !important;
+}
+
+.em-when {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-accent);
+}
+
+.em-phase h3 {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  margin: var(--space-3xs) 0 var(--space-xs);
+}
+
+.em-phase ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+.em-phase li + li {
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 860px) {
+  .em-90 { grid-template-columns: 1fr; }
+}

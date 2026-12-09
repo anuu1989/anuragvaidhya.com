@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { PAGES } from "../data/profile";
+import "../styles/not-found.css";
 
 /* Classic edit distance — catches typos like /expereince or /skils. */
 const levenshtein = (a, b) => {

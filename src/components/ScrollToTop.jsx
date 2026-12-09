@@ -5,11 +5,11 @@ const ScrollToTop = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    // Scroll to top when route changes
+    // Jump (not smooth-scroll) to top on route change, so scroll handlers and Reveals don't fire all the way up
     window.scrollTo({
       top: 0,
       left: 0,
-      behavior: 'smooth'
+      behavior: 'instant'
     });
   }, [pathname]);
 
