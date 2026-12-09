@@ -2,45 +2,101 @@ import { useEffect, useState } from "react";
 import { gitHubUsername } from "../editable-stuff/configurations.json";
 
 /*
-  Shared, cached GitHub fetchers. Unauthenticated GitHub API calls are limited
-  to 60/hour per IP, so every consumer (home bento, projects page, stats panel,
-  command palette) shares one in-flight promise per resource and the results
-  are cached in sessionStorage for CACHE_TTL.
+  Shared, cached GitHub fetchers, kept live.
+
+  Unauthenticated GitHub API calls are limited to 60/hour per IP, so:
+  - every consumer (home bento, projects page, stats panel, command palette)
+    shares one in-flight promise per resource;
+  - responses are kept in localStorage with their ETag. Data younger than
+    FRESH_MS is used as-is; older data is revalidated with If-None-Match, and a
+    304 just refreshes the timestamp;
+  - on a rate-limit 403/429 the reset time from X-RateLimit-Reset is stored and
+    no further calls are made until then. Meanwhile the last good data is
+    shown, so a rate limit only shows an error to someone who has never loaded
+    the data before.
 */
 
 const API = "https://api.github.com";
-const CACHE_TTL = 15 * 60 * 1000;
+const FRESH_MS = 2 * 60 * 1000;
+const COOLDOWN_KEY = "gh:cooldown-until";
 const inflight = {};
 
-const readCache = (key) => {
-  try {
-    const raw = sessionStorage.getItem(`gh:${key}`);
-    if (!raw) return null;
-    const { at, data } = JSON.parse(raw);
-    return Date.now() - at < CACHE_TTL ? data : null;
-  } catch {
-    return null;
-  }
+const store = {
+  get(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      /* storage full or blocked — cache is best-effort */
+    }
+  },
 };
 
-const writeCache = (key, data) => {
-  try {
-    sessionStorage.setItem(`gh:${key}`, JSON.stringify({ at: Date.now(), data }));
-  } catch {
-    /* storage full or blocked — cache is best-effort */
+export class GitHubRateLimitError extends Error {
+  constructor(resetAt) {
+    super("GitHub API rate limit reached");
+    this.name = "GitHubRateLimitError";
+    this.resetAt = resetAt;
   }
+}
+
+const cooldownUntil = () => Number(store.get(COOLDOWN_KEY) || 0);
+
+const startCooldown = (res) => {
+  const reset = Number(res.headers.get("X-RateLimit-Reset")) * 1000;
+  const retryAfter = Number(res.headers.get("Retry-After")) * 1000;
+  // Fall back to a minute if GitHub sent neither header.
+  const until = reset || (retryAfter ? Date.now() + retryAfter : Date.now() + 60 * 1000);
+  store.set(COOLDOWN_KEY, until);
+  return until;
 };
+
+const isRateLimited = (res) =>
+  res.status === 429 || (res.status === 403 && res.headers.get("X-RateLimit-Remaining") === "0");
 
 const cachedFetch = (key, url, shape = (data) => data) => {
-  const cached = readCache(key);
-  if (cached) return Promise.resolve(cached);
+  const cacheKey = `gh:${key}`;
+  const cached = store.get(cacheKey);
+
+  if (cached && Date.now() - cached.at < FRESH_MS) return Promise.resolve(cached.data);
+
+  const until = cooldownUntil();
+  if (Date.now() < until) {
+    return cached ? Promise.resolve(cached.data) : Promise.reject(new GitHubRateLimitError(until));
+  }
+
   if (!inflight[key]) {
-    inflight[key] = fetch(url, { headers: { Accept: "application/vnd.github+json" } })
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`GitHub API error: ${res.status}`))))
-      .then((raw) => {
-        const data = shape(raw);
-        writeCache(key, data);
-        return data;
+    const headers = { Accept: "application/vnd.github+json" };
+    if (cached?.etag) headers["If-None-Match"] = cached.etag;
+
+    inflight[key] = fetch(url, { headers })
+      .then(async (res) => {
+        if (res.status === 304 && cached) {
+          store.set(cacheKey, { ...cached, at: Date.now() });
+          return cached.data;
+        }
+        if (res.ok) {
+          const data = shape(await res.json());
+          store.set(cacheKey, { at: Date.now(), etag: res.headers.get("ETag"), data });
+          return data;
+        }
+        const error = isRateLimited(res)
+          ? new GitHubRateLimitError(startCooldown(res))
+          : new Error(`GitHub API error: ${res.status}`);
+        // Prefer showing slightly old data over an error.
+        if (cached) return cached.data;
+        throw error;
+      })
+      .catch((error) => {
+        if (cached) return cached.data; // offline or network failure
+        throw error;
       })
       .finally(() => {
         delete inflight[key];
@@ -61,7 +117,7 @@ const slimRepos = (repos) =>
     : [];
 
 export const fetchRepos = () =>
-  cachedFetch("repos2", `${API}/users/${gitHubUsername}/repos?per_page=100&sort=updated`, slimRepos);
+  cachedFetch("repos", `${API}/users/${gitHubUsername}/repos?per_page=100&sort=updated`, slimRepos);
 
 export const fetchProfile = () => cachedFetch("profile", `${API}/users/${gitHubUsername}`);
 
