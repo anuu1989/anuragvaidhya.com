@@ -149,13 +149,13 @@ const CareerTimeline = () => {
                     <p className="ct-desc">{e.description}</p>
                     <div className="ct-cols">
                       <div>
-                        <h4 className="ct-sub">Leadership &amp; impact</h4>
+                        <h3 className="ct-sub">Leadership &amp; impact</h3>
                         <ul className="ct-highlights">
                           {e.highlights.map((h) => <li key={h}>{h}</li>)}
                         </ul>
                       </div>
                       <div>
-                        <h4 className="ct-sub">Stack &amp; practices</h4>
+                        <h3 className="ct-sub">Stack &amp; practices</h3>
                         <div className="tag-list">
                           {e.technologies.map((t) => <span key={t} className="tag">{t}</span>)}
                         </div>

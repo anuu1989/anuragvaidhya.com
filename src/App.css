@@ -23,3 +23,11 @@
 .main-content {
   min-height: 60vh;
 }
+
+/* Route-level Suspense fallback: hold a full viewport while a lazy page loads,
+   so the footer starts below the fold instead of jumping down when the page
+   arrives (that jump was a 0.23 CLS on every lazy route). */
+.main-content > .spinner-container {
+  min-height: 100vh;
+  min-height: 100svh;
+}
