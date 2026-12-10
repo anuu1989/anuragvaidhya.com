@@ -119,8 +119,6 @@ const slimRepos = (repos) =>
 export const fetchRepos = () =>
   cachedFetch("repos", `${API}/users/${gitHubUsername}/repos?per_page=100&sort=updated`, slimRepos);
 
-export const fetchProfile = () => cachedFetch("profile", `${API}/users/${gitHubUsername}`);
-
 export const fetchEvents = () =>
   cachedFetch("events", `${API}/users/${gitHubUsername}/events/public?per_page=100`).then((e) =>
     Array.isArray(e) ? e : []

@@ -1,224 +1,68 @@
-# Modern Portfolio Website
+# anuragvaidhya.com
 
-A cutting-edge, responsive portfolio website built with React 19 and Vite, featuring modern design patterns, advanced animations, and comprehensive GitHub Pages deployment support.
+Personal site of Anurag Vaidhya: cloud, platform engineering, DevOps and DevSecOps.
 
-## 🚀 Live Demo
+**Live:** [www.anuragvaidhya.com](https://www.anuragvaidhya.com)
 
-Visit the live website: [https://anuragvaidhya.github.io/portfolio](https://anuragvaidhya.github.io/portfolio)
+## Stack
 
-## ✨ New Modern Features
+- React 19 and React Router 7, client-rendered, with lazy-loaded routes
+- Vite 8 (production output in `build/`)
+- Plain CSS with design tokens (`src/styles/tokens.css`) and self-hosted fonts (`public/fonts`)
+- Font Awesome 7, bundled as inline SVG (only the icons listed in `src/icons.js`)
+- Vitest and Testing Library, ESLint 10
+- GitHub Pages hosting, deployed by GitHub Actions
 
-### 🎨 Modern Design System
-- **Design Tokens**: CSS custom properties for consistent theming
-- **Glassmorphism Effects**: Modern glass-like UI elements with backdrop blur
-- **Gradient Backgrounds**: Beautiful gradient overlays and text effects
-- **Modern Typography**: Inter and Poppins font families for better readability
-- **Advanced Animations**: Staggered animations, fade-ins, and smooth transitions
+## Getting started
 
-### 🏗️ Enhanced Components
-- **Modern Hero Section**: Redesigned with floating tech bubbles and call-to-action buttons
-- **Interactive Project Showcase**: Filterable project grid with hover effects
-- **Advanced About Section**: Tabbed interface with skills, achievements, and timeline
-- **Modern Contact Form**: Functional contact form with validation and status feedback
-- **Enhanced Loading Spinner**: Custom animated loading component
+Requires Node.js 26 (pinned in `.nvmrc`).
 
-### 📱 GitHub Pages Optimized
-- **SPA Routing Support**: Proper client-side routing for GitHub Pages
-- **Automated Deployment**: GitHub Actions workflow for seamless deployment
-- **SEO Optimized**: Meta tags, Open Graph, and Twitter Card support
-- **Performance Optimized**: Code splitting, lazy loading, and bundle optimization
-
-## 🛠️ Technology Stack
-
-### Frontend
-- **React 19**: Concurrent rendering, Suspense and lazy-loaded routes
-- **React Router 7**: Client-side routing with lazy-loaded pages
-- **Modern CSS**: CSS Grid, Flexbox, custom properties, and animations
-- **Font Awesome 7**: Bundled inline SVG icons (only the icons used; see `src/icons.js`)
-
-### Development & Deployment
-- **GitHub Actions**: Automated CI/CD pipeline
-- **GitHub Pages**: Static site hosting with custom domain support
-- **Node.js 26 LTS**: Pinned in `.nvmrc` / `.node-version`
-- **Vite 8**: Dev server and production build (output in `build/`)
-- **Vitest + Testing Library**: `npm test`
-- **ESLint 10**: `npm run lint`
-
-## 📦 Quick Start
-
-### Prerequisites
-- Node.js 26 LTS (`nvm use` picks it up from `.nvmrc`)
-- npm or yarn package manager
-- Git for version control
-
-### Local Development
 ```bash
-# Clone the repository
-git clone https://github.com/anuragvaidhya/portfolio.git
-cd portfolio
-
-# Install dependencies
+nvm use
 npm install
-
-# Start development server
-npm start
-
-# Open http://localhost:3000
+npm run dev        # http://localhost:3000
 ```
 
-### Build & Deploy
-```bash
-# Build for production
-npm run build
+`./run-local.sh` does the same and switches Node for you. It also takes `build`, `preview`, `test` and `lint`.
 
-# Deploy to GitHub Pages
-npm run deploy
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` | Production build, then writes one HTML file per route (`scripts/spa-routes.mjs`) |
+| `npm run preview` | Serve the production build |
+| `npm test` | Run tests |
+| `npm run lint` | Run ESLint |
 
-# Preview the production build locally
-npm run preview
+## Editing content
+
+| What | Where |
+|---|---|
+| Name, social links, GitHub user, feature flags | `src/editable-stuff/configurations.json` |
+| Career history, skills, certifications | `src/data/profile.js` |
+| Landing-zone diagram on `/work` | `src/data/work.js` |
+| Site-wide announcement bar | `src/data/announcement.js` |
+| Resume PDF | `public/resume.pdf` |
+| Colours, type, spacing | `src/styles/tokens.css` |
+
+## Project layout
+
+```
+public/            static files served as-is (fonts, images, 404.html, sitemap)
+scripts/           Node version check and post-build route files
+src/
+  pages/           one component per route (all lazy except Home)
+  components/      shared UI
+  data/            site content
+  hooks/           GitHub API cache, analytics, observers, shortcuts
+  styles/          global CSS, plus route CSS imported by its page
 ```
 
-## 🚀 GitHub Pages Deployment
+## Deployment
 
-### Automatic Deployment
-The repository includes a GitHub Actions workflow that automatically:
-1. Builds the application on every push to main/master
-2. Runs tests and quality checks
-3. Deploys to GitHub Pages
-4. Supports custom domains via CNAME
+Pushing to `master` runs `.github/workflows/main.yml`: lint, test, build, then publish `build/` to GitHub Pages. Pull requests run the same checks without deploying.
 
-### Manual Deployment
-```bash
-# One-time setup
-npm install -g gh-pages
+GitHub Pages has no SPA fallback, so the build writes `about.html`, `work.html` and so on for each static route. `public/404.html` redirects any other path into the app, which shows its own 404 page.
 
-# Deploy to GitHub Pages
-npm run deploy
-```
+## License
 
-### Configuration
-1. **Repository Settings**: Enable GitHub Pages in repository settings
-2. **Custom Domain**: Add CNAME file with your domain (optional)
-3. **Environment Variables**: Set PUBLIC_URL in GitHub Actions
-
-## 🎨 Customization Guide
-
-### Personal Information
-Update your details in `src/editable-stuff/configurations.json`:
-```json
-{
-  "FirstName": "Your",
-  "LastName": "Name",
-  "devDesc": "Your professional description",
-  "icons": [
-    {
-      "id": 0,
-      "image": "fab fa-github",
-      "url": "https://github.com/yourusername"
-    }
-  ]
-}
-```
-
-### Styling & Theming
-Modify CSS custom properties in `src/styles/modern-design.css`:
-```css
-:root {
-  --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --font-family-primary: 'Inter', sans-serif;
-  --spacing-xl: 2rem;
-}
-```
-
-### Content Sections
-- **About**: Edit `src/components/modern/AboutSection.jsx`
-- **Projects**: Update `src/components/modern/ProjectShowcase.jsx`
-- **Contact**: Modify `src/components/modern/ContactSection.jsx`
-
-## 📊 Performance Features
-
-### Optimization
-- **Code Splitting**: Lazy loading with React.Suspense
-- **Bundle Analysis**: Webpack bundle analyzer integration
-- **Image Optimization**: Responsive images and lazy loading
-- **CSS Optimization**: Purged unused styles and minification
-
-### Lighthouse Scores
-- Performance: 95+
-- Accessibility: 100
-- Best Practices: 100
-- SEO: 100
-
-## 🔧 Advanced Features
-
-### Modern React Patterns
-- **Concurrent Features**: Suspense boundaries and error boundaries
-- **Custom Hooks**: Reusable logic for animations and API calls
-- **Context API**: Theme and application state management
-- **Modern Routing**: Nested routes and route-based code splitting
-
-### Accessibility
-- **WCAG 2.1 AA Compliant**: Proper ARIA labels and semantic HTML
-- **Keyboard Navigation**: Full keyboard accessibility
-- **Screen Reader Support**: Optimized for assistive technologies
-- **Color Contrast**: AAA color contrast ratios
-
-### SEO & Social
-- **Meta Tags**: Comprehensive meta tag optimization
-- **Open Graph**: Facebook and LinkedIn sharing optimization
-- **Twitter Cards**: Twitter sharing with rich previews
-- **Structured Data**: JSON-LD for better search engine understanding
-
-## 🚨 Troubleshooting
-
-### Common Issues
-1. **Routing on GitHub Pages**: Ensure 404.html is properly configured
-2. **Build Failures**: Check Node.js version compatibility
-3. **Missing Dependencies**: Run `npm install` after pulling updates
-4. **Deployment Issues**: Verify GitHub Pages settings and permissions
-
-### Debug Commands
-```bash
-# Check build output
-npm run build && ls -la build/
-
-# Analyze bundle size
-npm install -g webpack-bundle-analyzer
-npx webpack-bundle-analyzer build/static/js/*.js
-
-# Test production build
-npm run serve
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-- **React Team**: For the incredible framework and ecosystem
-- **GitHub**: For free hosting and CI/CD capabilities
-- **Bootstrap Team**: For the responsive grid system
-- **FontAwesome**: For the comprehensive icon library
-- **Community**: For inspiration and best practices
-
-## 📞 Support & Contact
-
-- **Issues**: [GitHub Issues](https://github.com/anuragvaidhya/portfolio/issues)
-- **Email**: anurag@example.com
-- **LinkedIn**: [linkedin.com/in/anuragvaidhya](https://linkedin.com/in/anuragvaidhya)
-- **Website**: [anuragvaidhya.com](https://anuragvaidhya.com)
-
----
-
-**Built with ❤️ and modern web technologies**
-
-*Last updated: October 2024*
+[LGPL-3.0](LICENSE)

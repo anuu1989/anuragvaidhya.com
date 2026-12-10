@@ -1,32 +1,19 @@
 {
-  "backgroundType": "gradient",
-  "plainBackgroundMode": "daylight",
-  "gradientColors": "#E73C7E, #23A6D5, #23D5AB, #893FA6 #09792d #790959",
   "FirstName": "Anurag",
-  "MiddleName": "",
   "LastName": "Vaidhya",
-  "devDesc": "Designing, automating and securing enterprise cloud platforms — AWS first, then GCP and Azure.",
   "icons": [
     {
       "id": 0,
       "image": "fa-github",
-      "url": "https://github.com/anuu1989",
-      "style": "socialicons"
+      "url": "https://github.com/anuu1989"
     },
     {
       "id": 1,
       "image": "fa-linkedin",
-      "url": "https://www.linkedin.com/in/anurag-vaidhya-47b93222",
-      "style": "socialicons"
+      "url": "https://www.linkedin.com/in/anurag-vaidhya-47b93222"
     }
   ],
-  "aboutHeading": "About Me",
-  "aboutDescription": "Designing, automating, and securing enterprise-scale cloud platforms. Proven record engineering future-proof platforms on AWS and OpenShift, driving Terraform-based IaC at scale, and embedding security and governance into every delivery layer, including secure platforms for generative AI and agentic workloads on AWS Bedrock. Expert at translating strategic goals into actionable engineering outcomes — coaching teams, championing automation-first culture, and aligning platform capability with business objectives across complex enterprise environments.",
-  "projectHeading": "Recent Projects",
-  "gitHubLink": "https://api.github.com/users/",
   "gitHubUsername": "anuu1989",
-  "gitHubQuerry": "/repos?sort=updated&direction=desc",
-  "projectsLength": 2,
   "showNavigationbar": true,
   "showBlog": false,
   "googleAnalyticsMeasurementId": "G-KZ467MRSBG",
