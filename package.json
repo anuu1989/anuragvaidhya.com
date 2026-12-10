@@ -20,7 +20,8 @@
     "pretest": "node scripts/check-node.cjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "size": "node scripts/check-bundle-size.mjs"
   },
   "dependencies": {
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
