@@ -35,11 +35,11 @@ A failed check on the pull request goes back to its author; a failed check on `m
 
 ## Hosting
 
-The site is hosted on GitHub Pages from the public repository `anuu1989/home`, under the custom domain `www.anuragvaidhya.com` with HTTPS enforced. GitHub provides the servers, CDN, TLS certificate and gzip compression; the repository only supplies static files.
+The site is hosted on GitHub Pages from the public repository `anuu1989/anuragvaidhya.com`, under the custom domain `www.anuragvaidhya.com` with HTTPS enforced. GitHub provides the servers, CDN, TLS certificate and gzip compression; the repository only supplies static files.
 
 | Setting | Value |
 | --- | --- |
-| Repository | `anuu1989/home` (public) |
+| Repository | `anuu1989/anuragvaidhya.com` (public) |
 | Custom domain | `www.anuragvaidhya.com` |
 | HTTPS | Enforced; certificate issued and renewed by GitHub |
 | Pages source | GitHub Actions (`deploy-pages`); previously the `gh-pages` branch |
@@ -197,7 +197,7 @@ The previous workflow used a third-party action (`JamesIves/github-pages-deploy-
 The switch needs one repository setting, Pages source = "GitHub Actions":
 
 ```bash
-gh api -X PUT repos/anuu1989/home/pages -f build_type=workflow
+gh api -X PUT repos/anuu1989/anuragvaidhya.com/pages -f build_type=workflow
 ```
 
 Run it right after the new workflow is merged, so the site never stops updating. The custom domain and HTTPS settings carry over. The `gh-pages` branch can be deleted once the first new deploy is live.
