@@ -105,13 +105,15 @@ jobs:
           test -f build/404.html
           grep -q 'assets/index-' build/index.html
           # Every page in the sitemap must have its own HTML file (see scripts/spa-routes.mjs).
-          for path in $(grep -o '<loc>[^<]*</loc>' public/sitemap.xml | sed -E 's#<loc>https?://[^/]+/?##; s#</loc>##'); do
-            file="build/${path:-index}.html"
-            if [ ! -f "$file" ]; then
-              echo "::error file=public/sitemap.xml::/${path} is in the sitemap but ${file} was not built"
-              exit 1
-            fi
-          done
+          grep -o '<loc>[^<]*</loc>' public/sitemap.xml \
+            | sed -E 's#<loc>https?://[^/]+/?##; s#</loc>##' \
+            | while IFS= read -r path; do
+                file="build/${path:-index}.html"
+                if [ ! -f "$file" ]; then
+                  echo "::error file=public/sitemap.xml::/${path} is in the sitemap but ${file} was not built"
+                  exit 1
+                fi
+              done
 
       - name: Bundle size budget
         run: npm run size
