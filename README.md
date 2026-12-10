@@ -32,6 +32,7 @@ npm run dev        # http://localhost:3000
 | `npm run preview` | Serve the production build |
 | `npm test` | Run tests |
 | `npm run lint` | Run ESLint |
+| `npm run size` | Check the built bundle against its size budgets (after `npm run build`) |
 
 ## Editing content
 
@@ -47,8 +48,9 @@ npm run dev        # http://localhost:3000
 ## Project layout
 
 ```
+docs/              CI, deployment and hosting guide
 public/            static files served as-is (fonts, images, 404.html, sitemap)
-scripts/           Node version check and post-build route files
+scripts/           Node version check, post-build route files, bundle-size budget
 src/
   pages/           one component per route (all lazy except Home)
   components/      shared UI
@@ -88,15 +90,16 @@ flowchart LR
 ### Build and deployment
 
 ```mermaid
-flowchart TB
-    push["Push or PR to master"] --> ci
-
-    subgraph ci["GitHub Actions · .github/workflows/main.yml"]
-        install["npm ci<br/>Node from .nvmrc"] --> lint["npm run lint"] --> test["npm test"] --> build["vite build"] --> routes["postbuild:<br/>spa-routes.mjs"] --> verify["Verify build/<br/>index, 404, about"]
-    end
-
-    verify -- "master only" --> deploy["Publish build/ to<br/>gh-pages branch"] --> live["GitHub Pages"]
+flowchart LR
+    lint["Lint<br/>ESLint + actionlint"] --> build["Build<br/>size + sitemap checks"]
+    test["Test<br/>Vitest"] --> build
+    build --> lh["Lighthouse<br/>3 runs on 4 pages"]
+    build --> deploy["Deploy to Pages<br/>master only"]
+    lh --> deploy
+    audit["Dependency audit"] --> deploy
 ```
+
+`.github/workflows/ci.yml` runs on every pull request and merge to `master`; only merges deploy, through GitHub's official `deploy-pages` action. CodeQL scans the code and workflows, and Dependabot opens weekly update PRs. The full guide to the checks, thresholds, hosting and rollback is in [docs/ci-deployment-hosting.md](docs/ci-deployment-hosting.md).
 
 - `scripts/check-node.cjs` runs before `dev`, `build`, `preview` and `test`. It stops with a clear message if the Node version doesn't match `.nvmrc`.
 - `vite.config.js` injects `__BUILD_INFO__` (version from `VERSION`, git commit, build time), which the `/status` page shows.
@@ -224,7 +227,7 @@ Everything honours `prefers-reduced-motion`.
 
 ## Deployment
 
-Merging to `master` deploys automatically (see [Build and deployment](#build-and-deployment)). Pull requests run the same checks without deploying.
+Merging to `master` deploys automatically once lint, tests, the dependency audit, build checks, the bundle-size budget and Lighthouse pass. Pull requests run the same checks without deploying. See [docs/ci-deployment-hosting.md](docs/ci-deployment-hosting.md) for how CI, deployment and hosting work.
 
 ## License
 
