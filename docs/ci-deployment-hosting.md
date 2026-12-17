@@ -83,6 +83,20 @@ sequenceDiagram
 
 Dynamic routes such as `/blog/:id` (switched off today) also use the 404 path.
 
+### Joke files for secret scanners
+
+Bots regularly scan the site for leaked secrets (`/.env.bak`, `/aws-config.json`, `/host.key` and so on). Instead of a 404 page, these paths serve joke files from `public/`. None of them contain real credentials, and their fake values avoid real key formats so secret scanners don't flag them.
+
+| Path | Joke |
+|---|---|
+| `/.env.bak`, `/dev/.env` | Fake environment variables |
+| `/aws-config.json`, `/firebase-credentials.json` | Fake cloud credentials |
+| `/host.key` | A "private joke" in base64 |
+| `/db.sqlite`, `/.svn/wc.db` | Fake database sessions (plain text) |
+| `/log/production.log` | A log of the scanner's own visit |
+
+`upload-pages-artifact` normally drops hidden files, so CI sets `include-hidden-files: true`. To stop a real dotfile from shipping with them, the Build job's "Verify build output" step fails if `build/` has any hidden file other than `.env.bak`, `dev/.env` and `.svn/wc.db`. `.gitignore` has exceptions for `public/dev/.env` and `public/log/production.log`. Add a new joke by putting it in `public/`. If it's a dotfile, also add it to the allowlist in that CI step.
+
 ### Caching
 
 GitHub Pages sends a short cache lifetime (about 10 minutes) on every file, so a deploy is visible quickly. Vite puts a content hash in every JS and CSS filename, so a new build never reuses an old cached chunk. If an open tab asks for a chunk from a build that has since been replaced, `ErrorBoundary` reloads the page once to pick up the new build.

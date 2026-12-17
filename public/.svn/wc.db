@@ -1,0 +1,14 @@
+Subversion working copy, revision 1, last committed in 2006.
+
+$ svn log
+------------------------------------------------------------------------
+r1 | someone | 2006-04-01 | 1 line
+
+    Moved to git. Like, a very long time ago. Like everyone else.
+------------------------------------------------------------------------
+
+$ svn checkout secrets
+svn: E170000: URL 'secrets' doesn't exist (and neither does Subversion here)
+
+Fun fact: you are the first visitor to ask for this file since 2011.
+(Not true. Your scanner friends ask every day. You are all very consistent.)

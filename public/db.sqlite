@@ -1,0 +1,15 @@
+SQLite format 3... just kidding, it's a text file.
+
+sqlite> .tables
+secrets   (0 rows)
+users     (0 rows)
+jokes     (1 row)
+
+sqlite> SELECT * FROM jokes;
+1 | A scanner walks into a website and asks for the database.
+  | The website says: "We don't serve your kind here." Then it serves this file anyway.
+
+sqlite> DROP TABLE hopes;
+Error: no such table: hopes  (already dropped when you opened this)
+
+sqlite> .quit

@@ -1,0 +1,29 @@
+{
+  "_comment": "Congratulations! You have found the AWS credentials. Please enjoy them responsibly.",
+  "region": "us-east-nowhere-1",
+  "accessKeyId": "NOT-A-KEY-JUST-VIBES",
+  "secretAccessKey": "if-this-were-real-you-would-be-on-the-news-instead-of-me",
+  "sessionToken": "expired-in-2009",
+  "account": {
+    "id": "000000000000",
+    "alias": "nice-try-lol",
+    "monthlyBill": "$0.00, paid in exposure"
+  },
+  "s3": {
+    "bucket": "s3://definitely-public-bucket-of-memes",
+    "contents": ["cat.gif", "another-cat.gif", "resume.pdf (that one is real, go read it)"]
+  },
+  "iam": {
+    "policy": {
+      "Effect": "Deny",
+      "Action": "*",
+      "Resource": "*",
+      "Condition": { "StringEquals": { "aws:UserAgent": "your-scanner" } }
+    }
+  },
+  "nextSteps": [
+    "1. Close this tab",
+    "2. Rethink the scan list",
+    "3. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+  ]
+}

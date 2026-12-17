@@ -1,0 +1,15 @@
+2026-12-16T08:45:00.001Z INFO  server started
+2026-12-16T08:45:00.002Z INFO  connected to database: [REDACTED, obviously]
+2026-12-16T08:45:00.003Z WARN  incoming visitor wants /.env.bak
+2026-12-16T08:45:00.004Z WARN  incoming visitor wants /dev/.env
+2026-12-16T08:45:00.005Z WARN  incoming visitor wants /aws-config.json
+2026-12-16T08:45:00.006Z WARN  incoming visitor wants /host.key
+2026-12-16T08:45:00.007Z WARN  incoming visitor wants /db.sqlite
+2026-12-16T08:45:00.008Z INFO  incoming visitor now reading /log/production.log
+2026-12-16T08:45:00.009Z INFO  hi :)
+2026-12-16T08:45:00.010Z DEBUG visitor.patience = decreasing
+2026-12-16T08:45:00.011Z DEBUG secrets_found = 0
+2026-12-16T08:45:00.012Z DEBUG jokes_found = 7 and counting
+2026-12-16T08:45:00.013Z ERROR NullPointerException: tried to dereference your hopes and dreams
+2026-12-16T08:45:00.014Z INFO  suggestion: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+2026-12-16T08:45:00.015Z INFO  shutting down gracefully. unlike your scan.

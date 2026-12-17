@@ -18,3 +18,7 @@
 .env.*.local
 .env.local
 *.log
+
+# Joke files served to secret scanners (see docs/ci-deployment-hosting.md)
+!/public/dev/.env
+!/public/log/production.log

@@ -114,6 +114,17 @@ jobs:
                   exit 1
                 fi
               done
+          # The Pages artifact includes hidden files so the joke files for secret
+          # scanners ship. Only those may be hidden: anything else fails the build,
+          # so a real .env can never be published by accident.
+          unexpected=$(cd build && find . -name '.*' ! -name '.' \
+            ! -path './.env.bak' ! -path './.svn' ! -path './.svn/wc.db' ! -path './dev/.env')
+          if [ -n "$unexpected" ]; then
+            echo "::error::Unexpected hidden files in build/: ${unexpected}"
+            exit 1
+          fi
+          test -f build/.env.bak
+          test -f build/dev/.env
 
       - name: Bundle size budget
         run: npm run size
@@ -130,6 +141,9 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: build
+          # Ships /.env.bak, /dev/.env and /.svn/wc.db (jokes for secret scanners).
+          # "Verify build output" above fails on any other hidden file.
+          include-hidden-files: true
 
   lighthouse:
     name: Lighthouse
