@@ -1,0 +1,288 @@
+/* Wall of Shame page. Imported by the component that uses it, so Vite ships it in that route's chunk. */
+
+.wos-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* ---------- Breaking-news ticker ---------- */
+.wos-ticker {
+  display: flex;
+  align-items: stretch;
+  border-block: 2px solid var(--color-text);
+  background: var(--color-bg-elevated);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  overflow: hidden;
+}
+
+.wos-ticker-label {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 0.9rem;
+  background: var(--color-danger);
+  /* Page background as text: dark on the light danger red in dark mode, light on the deep red in light mode. */
+  color: var(--color-bg);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.wos-ticker-window {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.wos-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: wos-scroll 60s linear infinite;
+}
+
+.wos-ticker:hover .wos-ticker-track,
+.wos-ticker:focus-within .wos-ticker-track {
+  animation-play-state: paused;
+}
+
+.wos-ticker-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wos-ticker-list li {
+  padding: 0.5rem 1.25rem;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.wos-ticker-list li::after {
+  content: "◆";
+  margin-left: 2.5rem;
+  color: var(--color-accent);
+}
+
+@keyframes wos-scroll {
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wos-ticker-track { animation: none; }
+  .wos-ticker-window { overflow-x: auto; }
+}
+
+/* ---------- Stats ---------- */
+.wos-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-sm);
+}
+
+.wos-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.wos-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-tight);
+  color: var(--color-accent);
+}
+
+.wos-stat-label,
+.wos-window,
+.wos-hits,
+.wos-booking {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--color-text-tertiary);
+}
+
+.wos-board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2xs) var(--space-sm);
+}
+
+.wos-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  margin: 0;
+}
+
+.wos-title i {
+  color: var(--color-accent);
+  margin-right: var(--space-2xs);
+}
+
+/* ---------- Wanted posters ---------- */
+.wos-posters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--space-md);
+}
+
+.wos-poster {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  padding: var(--space-sm);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform var(--duration-base) var(--ease-spring);
+}
+
+.wos-poster:hover,
+.wos-poster:focus-within {
+  transform: rotate(0deg) scale(1.02);
+}
+
+.wos-poster-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: var(--space-2xs);
+  margin-bottom: var(--space-2xs);
+  border-bottom: 2px dashed var(--color-border-strong);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.wos-rank {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--color-text-tertiary);
+  letter-spacing: 0;
+}
+
+.wos-mug {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin-bottom: var(--space-2xs);
+}
+
+.bot-mugshot {
+  border: 2px solid var(--color-text);
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.wos-booking {
+  padding: 0.1rem 0.5rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.wos-path {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--color-danger);
+  overflow-wrap: anywhere;
+}
+
+.wos-bar {
+  display: block;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  overflow: hidden;
+}
+
+.wos-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--stripes);
+}
+
+.wos-charges {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.2rem var(--space-2xs);
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.wos-charges dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  padding-top: 0.15rem;
+}
+
+.wos-charges dd {
+  margin: 0;
+}
+
+.wos-roast,
+.wos-mention-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+
+.wos-roast {
+  font-style: italic;
+  flex: 1;
+}
+
+.wos-see {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- Mentions and outro ---------- */
+.wos-mentions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-sm);
+}
+
+.wos-mention-title {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  margin: 0 0 var(--space-2xs);
+}
+
+.wos-outro {
+  max-width: 860px;
+}
+
+.wos-outro p {
+  margin: 0 0 var(--space-sm);
+}
+
+/* Less tilt on phones, so rotated corners stay inside the screen. */
+@media (max-width: 600px) {
+  .wos-poster { transform: rotate(calc(var(--tilt, 0deg) / 3)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wos-poster { transform: none; transition: none; }
+}
