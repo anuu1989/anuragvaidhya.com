@@ -12,6 +12,8 @@ import AnnouncementBanner from "./components/AnnouncementBanner";
 import Toaster from "./components/Toaster";
 import CommandPalette from "./components/CommandPalette";
 import ShortcutsModal from "./components/ShortcutsModal";
+import RetroMode from "./components/RetroMode";
+import SecretHunt from "./components/SecretHunt";
 import { useCommandPalette } from "./hooks/useCommandPalette";
 import { useShortcutsHelp } from "./hooks/useShortcutsHelp";
 import { useAnalytics } from "./hooks/useAnalytics";
@@ -33,6 +35,8 @@ const ContactPage = lazy(() => import("./pages/ContactPage"));
 const WorkPage = lazy(() => import("./pages/WorkPage"));
 const ResumePage = lazy(() => import("./pages/ResumePage"));
 const StatusPage = lazy(() => import("./pages/StatusPage"));
+// Hidden page for secret scanners; not in the sitemap or the command palette.
+const WallOfShamePage = lazy(() => import("./pages/WallOfShamePage"));
 
 const Blog = showBlog ? lazy(() => import("./components/blog/Blog")) : null;
 const BlogPost = showBlog ? lazy(() => import("./components/blog/BlogPost")) : null;
@@ -62,6 +66,8 @@ const AppRouter = () => {
       <Toaster />
       <CommandPalette isOpen={commandPalette.isOpen} onClose={commandPalette.close} onOpenShortcuts={shortcutsHelp.open} />
       <ShortcutsModal isOpen={shortcutsHelp.isOpen} onClose={shortcutsHelp.close} />
+      <RetroMode />
+      <SecretHunt />
 
       <Routes>
         <Route path="/" element={<PageWrapper><HomePage /></PageWrapper>} />
@@ -76,6 +82,7 @@ const AppRouter = () => {
         <Route path="/work" element={withPage(WorkPage)} />
         <Route path="/resume" element={withPage(ResumePage)} />
         <Route path="/status" element={withPage(StatusPage)} />
+        <Route path="/wall-of-shame" element={withPage(WallOfShamePage)} />
 
         {showBlog && Blog && (
           <>

@@ -97,6 +97,10 @@ Bots regularly scan the site for leaked secrets (`/.env.bak`, `/aws-config.json`
 
 `upload-pages-artifact` normally drops hidden files, so CI sets `include-hidden-files: true`. To stop a real dotfile from shipping with them, the Build job's "Verify build output" step fails if `build/` has any hidden file other than `.env.bak`, `dev/.env` and `.svn/wc.db`. `.gitignore` has exceptions for `public/dev/.env` and `public/log/production.log`. Add a new joke by putting it in `public/`. If it's a dotfile, also add it to the allowlist in that CI step.
 
+The joke files link to `/wall-of-shame`, a page listing the most requested paths with a roast for each (data in `src/data/wallOfShame.js`). It isn't in the sitemap, the command palette or the navigation. `robots.txt` disallows it, and the page adds a `noindex` tag while it's shown.
+
+The site also has an easter egg hunt (`src/lib/easterEggs.js`, `src/components/SecretHunt.jsx`): five hidden secrets, tracked per browser in `localStorage`. A progress badge appears bottom-left after the first find. The Konami code turns on retro mode (`RetroMode.jsx`), which offers the Bot Invaders game (`BotInvaders.jsx`). The retro styles and the game are only downloaded when someone finds them.
+
 ### Caching
 
 GitHub Pages sends a short cache lifetime (about 10 minutes) on every file, so a deploy is visible quickly. Vite puts a content hash in every JS and CSS filename, so a new build never reuses an old cached chunk. If an open tab asks for a chunk from a build that has since been replaced, `ErrorBoundary` reloads the page once to pick up the new build.
