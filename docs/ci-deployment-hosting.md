@@ -99,7 +99,14 @@ Bots regularly scan the site for leaked secrets (`/.env.bak`, `/aws-config.json`
 
 The joke files link to `/wall-of-shame`, a page listing the most requested paths with a roast for each (data in `src/data/wallOfShame.js`). It isn't in the sitemap, the command palette or the navigation. `robots.txt` disallows it, and the page adds a `noindex` tag while it's shown.
 
-The site also has an easter egg hunt (`src/lib/easterEggs.js`, `src/components/SecretHunt.jsx`): five hidden secrets, tracked per browser in `localStorage`. A progress badge appears bottom-left after the first find. The Konami code turns on retro mode (`RetroMode.jsx`), which offers the Bot Invaders game (`BotInvaders.jsx`). The retro styles and the game are only downloaded when someone finds them.
+The Wall of Shame numbers refresh daily. CI runs on a schedule (`17 19 * * *` UTC, early morning in Melbourne), and before the build `scripts/fetch-wall-stats.mjs` asks Cloudflare's GraphQL Analytics API for the last 24 hours and writes `public/wall-stats.json`. That file holds counts only, never IP addresses or user agents, and isn't committed.
+
+- **Token:** the repository secret `CLOUD_FARE_API_TOKEN`, a read-only Cloudflare token with Analytics:Read and Zone:Read. Without Zone:Read, set the repository variable `CLOUDFLARE_ZONE_ID`.
+- **If the fetch fails:** the step is allowed to fail. The page then shows the built-in December snapshot (`FALLBACK` in `src/data/wallOfShame.js`).
+- **Testing:** run CI by hand on any branch (Actions → CI → Run workflow) to try the fetch without deploying. Pull requests never call Cloudflare.
+- **Deploys:** scheduled and manual runs on `master` deploy, like pushes.
+
+The site also has an easter egg hunt (`src/lib/easterEggs.js`, `src/components/SecretHunt.jsx`): five hidden secrets, tracked per browser in `localStorage`. A progress badge sits bottom-left from the start, with a hint and a "Show me how" answer for each secret. The Konami code turns on retro mode (`RetroMode.jsx`), which offers the Bot Invaders game (`BotInvaders.jsx`). The retro styles and the game are only downloaded when someone finds them.
 
 ### Caching
 

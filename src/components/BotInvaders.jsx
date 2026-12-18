@@ -19,7 +19,7 @@ const FONT = "IBM Plex Mono, ui-monospace, Menlo, monospace";
 
 const BOT_LABELS = [...PATHS.map((p) => p.path), "/wp-login.php", "/.git/config", "/phpinfo.php", "/admin"];
 const HUMAN_LABELS = ["/about", "/projects", "/contact", "/resume"];
-const SECRET_SCORE = 100;
+const SECRET_SCORE = 50;
 const HIGH_KEY = "bot-invaders-high";
 
 const readHigh = () => {

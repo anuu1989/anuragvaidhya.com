@@ -2,12 +2,44 @@
 // browser only (localStorage), so it's a per-visitor game, not a leaderboard.
 import { toast } from "./toast";
 
+// `hint` is shown first; `answer` only when the visitor asks for it.
 export const EGGS = [
-  { id: "konami", name: "Retro mode", hint: "Gamers of 1986 know the code.", icon: "fas fa-terminal" },
-  { id: "logo", name: "Logo whisperer", hint: "Some logos like attention. Lots of it.", icon: "fas fa-star" },
-  { id: "sudo", name: "Privilege escalation", hint: "Type like you own the place.", icon: "fas fa-shield-halved" },
-  { id: "wall", name: "Wall of Shame", hint: "Bots have a hall of fame here. Well, of shame.", icon: "fas fa-robot" },
-  { id: "invader", name: "Server defender", hint: "Score 100 in a game that only appears in retro mode.", icon: "fas fa-rocket" },
+  {
+    id: "konami",
+    name: "Retro mode",
+    hint: "Old-school gamers know the code. Or just ask for it by name.",
+    answer: "Type retro anywhere on the page. Gamers can also press ↑ ↑ ↓ ↓ ← → ← → B A.",
+    icon: "fas fa-terminal",
+  },
+  {
+    id: "logo",
+    name: "Logo whisperer",
+    hint: "The logo likes attention.",
+    answer: "Click the logo in the top-left corner 5 times quickly.",
+    icon: "fas fa-star",
+  },
+  {
+    id: "sudo",
+    name: "Privilege escalation",
+    hint: "Type like you own the place.",
+    answer: "Type sudo anywhere on the page (not in a text box).",
+    icon: "fas fa-shield-halved",
+  },
+  {
+    id: "wall",
+    name: "Wall of Shame",
+    hint: "Bots have their own hall of fame here.",
+    answer: "Visit the Wall of Shame.",
+    to: "/wall-of-shame",
+    icon: "fas fa-robot",
+  },
+  {
+    id: "invader",
+    name: "Server defender",
+    hint: "There's a game hiding in retro mode.",
+    answer: "Turn on retro mode, press ▶ Defend the server, and score 50 points.",
+    icon: "fas fa-rocket",
+  },
 ];
 
 const KEY = "easter-eggs-found";

@@ -22,3 +22,6 @@
 # Joke files served to secret scanners (see docs/ci-deployment-hosting.md)
 !/public/dev/.env
 !/public/log/production.log
+
+# Written in CI by scripts/fetch-wall-stats.mjs
+/public/wall-stats.json
