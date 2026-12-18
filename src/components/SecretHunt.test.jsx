@@ -1,18 +1,18 @@
 import { it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act } from "@testing-library/react";
 import SecretHunt from "./SecretHunt";
-import { SECRETS, findSecret, getFound, resetSecrets } from "../lib/secrets";
+import { EGGS, findEgg, getFound, resetEggs } from "../lib/easterEggs";
 
 beforeEach(() => {
   localStorage.clear();
-  resetSecrets();
+  resetEggs();
 });
 afterEach(cleanup);
 
 it("announces a secret only the first time it's found", () => {
-  expect(findSecret("wall")).toBe(true);
-  expect(findSecret("wall")).toBe(false);
-  expect(findSecret("not-a-secret")).toBe(false);
+  expect(findEgg("wall")).toBe(true);
+  expect(findEgg("wall")).toBe(false);
+  expect(findEgg("not-a-secret")).toBe(false);
   expect(getFound()).toEqual(["wall"]);
 });
 
@@ -20,9 +20,9 @@ it("stays hidden until the first secret, then shows progress", () => {
   render(<SecretHunt />);
   expect(screen.queryByRole("button", { name: /secrets found/i })).not.toBeInTheDocument();
 
-  act(() => findSecret("wall"));
+  act(() => findEgg("wall"));
   const badge = screen.getByRole("button", { name: /secrets found/i });
-  expect(badge).toHaveTextContent(`1/${SECRETS.length}`);
+  expect(badge).toHaveTextContent(`1/${EGGS.length}`);
 
   fireEvent.click(badge);
   expect(screen.getByRole("dialog", { name: "Secrets found" })).toHaveTextContent("Wall of Shame");

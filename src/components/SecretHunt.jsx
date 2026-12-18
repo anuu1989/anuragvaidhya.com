@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { SECRETS, getFound, findSecret, resetSecrets, onSecretsChange } from "../lib/secrets";
+import { EGGS, getFound, findEgg, resetEggs, onEggsChange } from "../lib/easterEggs";
 import { toast } from "../lib/toast";
 import "../styles/secret-hunt.css";
 
@@ -33,7 +33,7 @@ const useSudo = () => {
       // Shake the page content, not <body>: a transform on <body> would knock fixed elements loose.
       const main = document.getElementById("main-content");
       if (main) flash(main, "sh-shake", 600);
-      if (!findSecret("sudo")) {
+      if (!findEgg("sudo")) {
         toast("visitor is not in the sudoers file. This incident will be reported.", { icon: "fas fa-shield-halved" });
       }
     };
@@ -56,7 +56,7 @@ const useLogoClicks = () => {
       if (clicks.length >= LOGO_CLICKS) {
         clicks = [];
         if (img) flash(img, "sh-spin", 1200);
-        if (!findSecret("logo")) toast("Okay okay, I'm dizzy now.", { icon: "fas fa-star" });
+        if (!findEgg("logo")) toast("Okay okay, I'm dizzy now.", { icon: "fas fa-star" });
       }
     };
     document.addEventListener("click", onClick);
@@ -68,7 +68,7 @@ const useConsoleHint = () => {
   useEffect(() => {
     if (import.meta.env.MODE === "test") return;
     console.log(
-      `%c👋 Looking under the hood?%c\nThere are ${SECRETS.length} secrets hidden on this site. Happy hunting.`,
+      `%c👋 Looking under the hood?%c\nThere are ${EGGS.length} secrets hidden on this site. Happy hunting.`,
       "font: 600 16px monospace; color: #c2410c",
       "font: 13px monospace"
     );
@@ -85,7 +85,7 @@ const SecretHunt = () => {
   useLogoClicks();
   useConsoleHint();
 
-  useEffect(() => onSecretsChange(setFound), []);
+  useEffect(() => onEggsChange(setFound), []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -100,17 +100,17 @@ const SecretHunt = () => {
   }, [open]);
 
   if (found.length === 0) return null;
-  const done = found.length === SECRETS.length;
+  const done = found.length === EGGS.length;
 
   return (
     <div className="sh" ref={wrap}>
       {open && (
         <div className="sh-panel card" id="secret-panel" role="dialog" aria-label="Secrets found">
           <p className="sh-panel-title">
-            {done ? "Every secret found. Impressive." : `${found.length} of ${SECRETS.length} secrets found`}
+            {done ? "Every secret found. Impressive." : `${found.length} of ${EGGS.length} secrets found`}
           </p>
           <ul className="sh-list">
-            {SECRETS.map((s) => {
+            {EGGS.map((s) => {
               const got = found.includes(s.id);
               return (
                 <li key={s.id} className={got ? "is-found" : ""}>
@@ -128,7 +128,7 @@ const SecretHunt = () => {
               <i className="fas fa-paper-plane" aria-hidden="true" /> Claim your prize: say hi
             </a>
           )}
-          <button type="button" className="sh-reset" onClick={() => { resetSecrets(); setOpen(false); }}>
+          <button type="button" className="sh-reset" onClick={() => { resetEggs(); setOpen(false); }}>
             Forget my progress
           </button>
         </div>
@@ -141,7 +141,7 @@ const SecretHunt = () => {
         onClick={() => setOpen((v) => !v)}
       >
         <i className={done ? "fas fa-certificate" : "fas fa-star"} aria-hidden="true" />
-        {found.length}/{SECRETS.length}
+        {found.length}/{EGGS.length}
         <span className="sr-only"> secrets found</span>
       </button>
     </div>

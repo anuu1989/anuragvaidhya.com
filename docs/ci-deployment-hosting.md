@@ -99,7 +99,7 @@ Bots regularly scan the site for leaked secrets (`/.env.bak`, `/aws-config.json`
 
 The joke files link to `/wall-of-shame`, a page listing the most requested paths with a roast for each (data in `src/data/wallOfShame.js`). It isn't in the sitemap, the command palette or the navigation. `robots.txt` disallows it, and the page adds a `noindex` tag while it's shown.
 
-The site also has an easter egg hunt (`src/lib/secrets.js`, `src/components/SecretHunt.jsx`): five hidden secrets, tracked per browser in `localStorage`. A progress badge appears bottom-left after the first find. The Konami code turns on retro mode (`RetroMode.jsx`), which offers the Bot Invaders game (`BotInvaders.jsx`). The retro styles and the game are only downloaded when someone finds them.
+The site also has an easter egg hunt (`src/lib/easterEggs.js`, `src/components/SecretHunt.jsx`): five hidden secrets, tracked per browser in `localStorage`. A progress badge appears bottom-left after the first find. The Konami code turns on retro mode (`RetroMode.jsx`), which offers the Bot Invaders game (`BotInvaders.jsx`). The retro styles and the game are only downloaded when someone finds them.
 
 ### Caching
 

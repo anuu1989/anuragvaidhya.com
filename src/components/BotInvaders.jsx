@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { PATHS } from "../data/wallOfShame";
-import { findSecret } from "../lib/secrets";
+import { findEgg } from "../lib/easterEggs";
 
 /*
   Bot Invaders: a tiny canvas game that only exists in retro mode.
@@ -179,7 +179,7 @@ const BotInvaders = ({ onClose }) => {
 
       if (!g.secretFound && g.score >= SECRET_SCORE) {
         g.secretFound = true;
-        findSecret("invader");
+        findEgg("invader");
       }
     };
 

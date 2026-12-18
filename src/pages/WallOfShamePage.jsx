@@ -4,7 +4,7 @@ import PageHeader from "../components/PageHeader";
 import BotMugshot from "../components/BotMugshot";
 import { bookingNumber } from "../utils/seeded";
 import { WINDOW, STATS, PATHS, HEADLINES, HONOURABLE_MENTIONS } from "../data/wallOfShame";
-import { findSecret } from "../lib/secrets";
+import { findEgg } from "../lib/easterEggs";
 import "../styles/wall-of-shame.css";
 
 /** Keep this page out of search results while it's mounted. */
@@ -40,7 +40,7 @@ const Ticker = () => (
 const WallOfShamePage = () => {
   useNoIndex();
   useEffect(() => {
-    findSecret("wall");
+    findEgg("wall");
   }, []);
 
   return (

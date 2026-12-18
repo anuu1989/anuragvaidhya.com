@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { useKonami } from "../hooks/useKonami";
 import { toast } from "../lib/toast";
-import { findSecret } from "../lib/secrets";
+import { findEgg } from "../lib/easterEggs";
 
 const BotInvaders = lazy(() => import("./BotInvaders"));
 
@@ -23,7 +23,7 @@ const RetroMode = () => {
       setOn(next);
       if (!next) setPlaying(false);
       // The first unlock is announced by the secret hunt instead.
-      if (next && findSecret("konami")) return;
+      if (next && findEgg("konami")) return;
       toast(next ? "Retro mode on. Enter the code again to exit." : "Back to the present. Retro mode off.", {
         icon: "fas fa-terminal",
       });
