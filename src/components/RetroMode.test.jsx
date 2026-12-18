@@ -53,3 +53,9 @@ it("ignores a wrong sequence and keys typed into a field", async () => {
   await new Promise((r) => setTimeout(r, 0));
   expect(screen.queryByTestId("retro-overlay")).not.toBeInTheDocument();
 });
+
+it("also unlocks when 'retro' is typed", async () => {
+  render(<RetroMode />);
+  typeKeys(["r", "e", "t", "r", "o"]);
+  expect(await screen.findByTestId("retro-overlay")).toBeInTheDocument();
+});

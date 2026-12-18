@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { EGGS, getFound, findEgg, resetEggs, onEggsChange } from "../lib/easterEggs";
+import { Link } from "react-router-dom";
 import { toast } from "../lib/toast";
 import "../styles/secret-hunt.css";
 
-const LOGO_CLICKS = 7;
-const LOGO_WINDOW_MS = 4000;
+const LOGO_CLICKS = 5;
+const LOGO_WINDOW_MS = 6000;
 
 const isTypingContext = () => {
   const el = document.activeElement;
@@ -42,7 +43,7 @@ const useSudo = () => {
   }, []);
 };
 
-/** Clicking the navbar logo 7 times in quick succession. */
+/** Clicking the navbar logo 5 times in quick succession. */
 const useLogoClicks = () => {
   useEffect(() => {
     let clicks = [];
@@ -75,10 +76,11 @@ const useConsoleHint = () => {
   }, []);
 };
 
-/** The progress badge. Hidden until the first secret is found, so it doesn't spoil the hunt. */
+/** The progress badge, with a hint and an optional answer for every secret not yet found. */
 const SecretHunt = () => {
   const [found, setFound] = useState(getFound);
   const [open, setOpen] = useState(false);
+  const [revealed, setRevealed] = useState([]);
   const wrap = useRef(null);
 
   useSudo();
@@ -99,25 +101,38 @@ const SecretHunt = () => {
     };
   }, [open]);
 
-  if (found.length === 0) return null;
   const done = found.length === EGGS.length;
+  const title = done
+    ? "Every secret found. Impressive."
+    : found.length === 0
+      ? `${EGGS.length} secrets are hidden on this site. Can you find them?`
+      : `${found.length} of ${EGGS.length} secrets found`;
 
   return (
     <div className="sh" ref={wrap}>
       {open && (
         <div className="sh-panel card" id="secret-panel" role="dialog" aria-label="Secrets found">
-          <p className="sh-panel-title">
-            {done ? "Every secret found. Impressive." : `${found.length} of ${EGGS.length} secrets found`}
-          </p>
+          <p className="sh-panel-title">{title}</p>
           <ul className="sh-list">
             {EGGS.map((s) => {
               const got = found.includes(s.id);
+              const showAnswer = revealed.includes(s.id);
               return (
                 <li key={s.id} className={got ? "is-found" : ""}>
                   <i className={got ? s.icon : "fas fa-lock"} aria-hidden="true" />
                   <span>
                     <strong>{got ? s.name : "???"}</strong>
                     {!got && <span className="sh-hint">{s.hint}</span>}
+                    {!got && showAnswer && (
+                      <span className="sh-answer">
+                        {s.to ? <Link to={s.to} onClick={() => setOpen(false)}>{s.answer}</Link> : s.answer}
+                      </span>
+                    )}
+                    {!got && !showAnswer && (
+                      <button type="button" className="sh-reveal" onClick={() => setRevealed((r) => [...r, s.id])}>
+                        Show me how
+                      </button>
+                    )}
                   </span>
                 </li>
               );
@@ -138,11 +153,11 @@ const SecretHunt = () => {
         className={`sh-badge ${done ? "is-done" : ""}`}
         aria-expanded={open}
         aria-controls="secret-panel"
+        aria-label={`Secrets found: ${found.length} of ${EGGS.length}`}
         onClick={() => setOpen((v) => !v)}
       >
         <i className={done ? "fas fa-certificate" : "fas fa-star"} aria-hidden="true" />
-        {found.length}/{EGGS.length}
-        <span className="sr-only"> secrets found</span>
+        Secrets {found.length}/{EGGS.length}
       </button>
     </div>
   );
