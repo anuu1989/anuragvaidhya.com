@@ -16,7 +16,8 @@ import { PATHS } from "../src/data/wallOfShame.js";
 
 const API = "https://api.cloudflare.com/client/v4";
 const OUT = fileURLToPath(new URL("../public/wall-stats.json", import.meta.url));
-const token = process.env.CLOUDFLARE_API_TOKEN;
+// Trim: a token pasted into a secret with a trailing newline would otherwise be rejected.
+const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
 const zoneName = process.env.CLOUDFLARE_ZONE_NAME || "anuragvaidhya.com";
 
 const fail = (msg) => {
@@ -26,13 +27,29 @@ const fail = (msg) => {
 
 if (!token) fail("CLOUDFLARE_API_TOKEN is not set");
 
+// On an auth error, ask Cloudflare what's wrong with the token (never prints the token itself).
+const explainAuth = async () => {
+  const res = await fetch(`${API}/user/tokens/verify`, { headers: { Authorization: `Bearer ${token}` } });
+  const body = await res.json().catch(() => ({}));
+  const status = body.result?.status;
+  if (status === "active") {
+    return "the token is valid but not allowed to do this. Edit it in Cloudflare (My Profile → API Tokens) and add Zone → Analytics → Read for anuragvaidhya.com.";
+  }
+  if (status) return `the token's status is "${status}". Create a new one and update the CLOUD_FARE_API_TOKEN secret.`;
+  return "Cloudflare doesn't recognise this as an API token. Make sure the secret holds an API Token (not the Global API Key), copied in full.";
+};
+
 const cf = async (path, init = {}) => {
   const res = await fetch(`${API}${path}`, {
     ...init,
     headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...init.headers },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) fail(`${path} returned HTTP ${res.status}: ${JSON.stringify(body.errors ?? body).slice(0, 400)}`);
+  if (!res.ok) {
+    const detail = `${path} returned HTTP ${res.status}: ${JSON.stringify(body.errors ?? body).slice(0, 400)}`;
+    if (res.status === 401 || res.status === 403) fail(`${detail}\nfetch-wall-stats: ${await explainAuth()}`);
+    fail(detail);
+  }
   return body;
 };
 
