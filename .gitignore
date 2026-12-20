@@ -25,3 +25,6 @@
 
 # Written in CI by scripts/fetch-wall-stats.mjs
 /public/wall-stats.json
+
+# Security review backtest output (scripts/security-backtest.mjs)
+/security-backtest/
