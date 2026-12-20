@@ -42,6 +42,11 @@ describe("security gate", () => {
     expect(out.invalidExceptions).toHaveLength(1);
   });
 
+  it("escapes backslashes and pipes so table cells can't break out", () => {
+    const out = evaluate({ findings: [{ ...high, description: "a \\| b" }] }, [], DEFAULTS, today);
+    expect(summary(out, "advisory")).toContain("a \\\\\\| b");
+  });
+
   it("does not block when the review itself failed", () => {
     const out = evaluate({ error: "timeout" }, [], DEFAULTS, today);
     expect(out.blocking).toHaveLength(0);

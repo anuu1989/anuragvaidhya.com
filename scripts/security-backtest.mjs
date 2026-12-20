@@ -89,7 +89,7 @@ export function report(scores) {
     "",
     "| Case | Expected | Result | Blocked | Detail |",
     "|---|---|---|---|---|",
-    ...scores.map((s) => `| ${s.id} | ${s.expect} | ${s.status} | ${s.blocked === undefined ? "–" : s.blocked ? "yes" : "no"} | ${String(s.detail).replace(/\|/g, "\\|")} |`),
+    ...scores.map((s) => `| ${s.id} | ${s.expect} | ${s.status} | ${s.blocked === undefined ? "–" : s.blocked ? "yes" : "no"} | ${String(s.detail).replace(/\\/g, "\\\\").replace(/\|/g, "\\|")} |`),
     "",
   ].join("\n");
 }

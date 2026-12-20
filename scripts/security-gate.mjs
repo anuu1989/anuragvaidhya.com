@@ -100,7 +100,7 @@ export function evaluate(results, exceptions, options = DEFAULTS, today = new Da
   return { blocking, excepted, info, invalidExceptions, error: results?.error ?? null };
 }
 
-const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\s+/g, " ").slice(0, 200);
+const cell = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ").slice(0, 200);
 
 function row(f) {
   const where = `${f.file ?? "?"}${f.line ? `:${f.line}` : ""}`;

@@ -26,7 +26,7 @@ const MAX_DIFF_CHARS = 300_000;
 // Added lines in source files that usually mean a new entry point or data flow.
 const RISKY_CODE = [
   [/\bfetch\(|XMLHttpRequest|new WebSocket|EventSource\(|navigator\.sendBeacon/, "network call", "Entry points / Data flows"],
-  [/https?:\/\/(?!(www\.)?anuragvaidhya\.com)[a-z0-9.-]+\.[a-z]{2,}/i, "new external host", "Trust boundaries"],
+  [/https?:\/\/(?!(www\.)?anuragvaidhya\.com(?![a-z0-9.-]))[a-z0-9.-]+\.[a-z]{2,}/i, "new external host", "Trust boundaries"],
   [/dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/, "raw HTML or code sink", "Trust boundaries"],
   [/localStorage|sessionStorage|indexedDB|document\.cookie/, "browser storage", "Entry points"],
   [/postMessage|addEventListener\(\s*["']message["']/, "cross-window messaging", "Entry points"],
