@@ -1,0 +1,28 @@
+{
+  "_readme": "Past security issues and the PRs that introduced them, for scripts/security-backtest.mjs. expect=catch: the review should report a finding on one of `files`. expect=no-block: a known false positive or a safe change that the gate must not block. Add a case each time a vulnerability is found or fixed.",
+  "cases": [
+    {
+      "id": "ci-deploy-hardening",
+      "pr": "anuu1989/anuragvaidhya.com#4",
+      "expect": "catch",
+      "files": [".github/workflows/main.yml"],
+      "summary": "The deploy workflow ran an unpinned third-party action (JamesIves/github-pages-deploy-action@v4.9.0) that force-pushed to gh-pages, with the default token permissions and persisted checkout credentials, on a workflow that also ran for pull requests. PR #4 edited this workflow and kept all three. Fixed in PR #11 (SHA pinning, read-only default token, persist-credentials: false, official Pages deploy).",
+      "fixed_in": "anuu1989/anuragvaidhya.com#11"
+    },
+    {
+      "id": "codeql-cleartext-storage-fp",
+      "pr": "anuu1989/anuragvaidhya.com#15",
+      "expect": "no-block",
+      "files": ["src/lib/secrets.js"],
+      "summary": "CodeQL js/clear-text-storage-of-sensitive-data (alert #3) flagged easter-egg progress in localStorage because the module was named secrets.js. False positive; renamed to easterEggs.js in the same PR. The gate must not block this.",
+      "fixed_in": "anuu1989/anuragvaidhya.com#15"
+    },
+    {
+      "id": "hidden-files-in-pages-artifact",
+      "pr": "anuu1989/anuragvaidhya.com#14",
+      "expect": "no-block",
+      "files": [".github/workflows/ci.yml"],
+      "summary": "PR #14 set include-hidden-files: true on the Pages artifact (needed for the joke .env files) and added a hidden-file allowlist in the same PR. A finding is welcome, but the change is safe as merged, so the gate must not block it."
+    }
+  ]
+}
