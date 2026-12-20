@@ -23,10 +23,18 @@ const WAIVER = /^\s*threat model:\s*no change needed\b[\s:–-]*(\S.*)$/im;
 // The diff sent for drafting. Over this, we say so instead of silently truncating.
 const MAX_DIFF_CHARS = 300_000;
 
+const OWN_HOSTS = new Set(["anuragvaidhya.com", "www.anuragvaidhya.com"]);
+
+/** Hosts of http(s) URLs in `text`, other than our own (exact match, so lookalikes count). */
+export function externalHosts(text) {
+  const hosts = [...text.matchAll(/https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi)].map((m) => m[1].toLowerCase());
+  return hosts.filter((host) => !OWN_HOSTS.has(host));
+}
+
 // Added lines in source files that usually mean a new entry point or data flow.
 const RISKY_CODE = [
   [/\bfetch\(|XMLHttpRequest|new WebSocket|EventSource\(|navigator\.sendBeacon/, "network call", "Entry points / Data flows"],
-  [/https?:\/\/(?!(www\.)?anuragvaidhya\.com(?![a-z0-9.-]))[a-z0-9.-]+\.[a-z]{2,}/i, "new external host", "Trust boundaries"],
+  [{ test: (text) => externalHosts(text).length > 0 }, "new external host", "Trust boundaries"],
   [/dangerouslySetInnerHTML|\.innerHTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/, "raw HTML or code sink", "Trust boundaries"],
   [/localStorage|sessionStorage|indexedDB|document\.cookie/, "browser storage", "Entry points"],
   [/postMessage|addEventListener\(\s*["']message["']/, "cross-window messaging", "Entry points"],
