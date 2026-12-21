@@ -1,12 +1,13 @@
 name: Security review
 
 # AI security review and threat model check on every pull request.
-# Rollout, tuning and the exception process: docs/security/ai-security-review.md
+# Powered by https://github.com/anuu1989/security-review-kit
 #
-# Both jobs load their settings (scan instructions, false-positive rules,
-# exceptions, gate and drift scripts, threat model) from the PR's base commit,
-# so a PR can't weaken its own review. The first PR that adds a file falls back
-# to the copy in the PR.
+# How it works and what to do: docs/security/security-review-guide.md
+#
+# Setup: add the ANTHROPIC_API_KEY repository secret. Optional repository
+# variables SECURITY_REVIEW_MODE and THREAT_MODEL_MODE switch each check from
+# "advisory" to "required".
 
 on:
   pull_request:
@@ -30,71 +31,10 @@ jobs:
       contents: read
       pull-requests: write # review comments on the PR
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: anuu1989/security-review-kit/review@ccb3bbb4faf696407d05c860bfb8300a8e4f4a09 # v1.0.0
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 2
-          persist-credentials: false
-
-      - name: Load review settings from the base branch
-        id: ctx
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          dir="$RUNNER_TEMP/security-review"
-          mkdir -p "$dir"
-          # Prints a file as it is on the base commit, or falls back to the PR's copy.
-          from_base() {
-            gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/$1?ref=$BASE_SHA" 2>/dev/null \
-              || { echo "::notice::$1 isn't on the base branch yet; using the PR's copy." >&2; cat "$1" 2>/dev/null; }
-          }
-          {
-            from_base .github/security-review/scan-instructions.md
-            printf '\n\n## Threat model (from the base branch)\n\n'
-            from_base THREAT_MODEL.md || echo "(This repository has no threat model yet.)"
-          } > "$dir/scan-instructions.md"
-          from_base .github/security-review/false-positive-filtering.md > "$dir/false-positive-filtering.md" || true
-          from_base .github/security-review/exceptions.json > "$dir/exceptions.json" || echo "[]" > "$dir/exceptions.json"
-          from_base scripts/security-gate.mjs > "$dir/security-gate.mjs"
-          echo "dir=$dir" >> "$GITHUB_OUTPUT"
-          if [ -s "$dir/false-positive-filtering.md" ]; then
-            echo "filtering=$dir/false-positive-filtering.md" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check for the API key
-        id: key
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -n "$ANTHROPIC_API_KEY" ]; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "::warning::ANTHROPIC_API_KEY isn't set, so the AI security review was skipped."
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: AI security review
-        if: steps.key.outputs.present == 'true'
-        uses: anthropics/claude-code-security-review@0c6a49f1fa56a1d472575da86a94dbc1edb78eda # main, 2026-02-11
-        with:
-          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude-model: claude-opus-5-5
-          comment-pr: true
-          # Review every push, not only the first one, so the gate sees the final code.
-          run-every-commit: true
-          exclude-directories: build,node_modules,coverage
-          # Absolute paths: the action reads these from its own directory.
-          custom-security-scan-instructions: ${{ steps.ctx.outputs.dir }}/scan-instructions.md
-          false-positive-filtering-instructions: ${{ steps.ctx.outputs.filtering }}
-
-      - name: Gate on high-confidence findings
-        if: always() && steps.key.outputs.present == 'true'
-        env:
-          MODE: ${{ vars.SECURITY_REVIEW_MODE || 'advisory' }}
-          DIR: ${{ steps.ctx.outputs.dir }}
-        run: node "$DIR/security-gate.mjs" --results claudecode-results.json --exceptions "$DIR/exceptions.json" --mode "$MODE"
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          mode: ${{ vars.SECURITY_REVIEW_MODE || 'advisory' }}
 
   threat-model:
     name: Threat model check
@@ -105,32 +45,7 @@ jobs:
       contents: read
       pull-requests: write # the drafted update is posted as a PR comment
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: anuu1989/security-review-kit/threat-model@ccb3bbb4faf696407d05c860bfb8300a8e4f4a09 # v1.0.0
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --ignore-scripts
-
-      - name: Load the check from the base branch
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          # Kept inside the workspace so it resolves node_modules.
-          mkdir -p .review-base/scripts
-          gh api -H "Accept: application/vnd.github.raw" "repos/$REPO/contents/scripts/threat-model-drift.mjs?ref=$BASE_SHA" \
-            > .review-base/scripts/threat-model-drift.mjs 2>/dev/null \
-            || cp scripts/threat-model-drift.mjs .review-base/scripts/threat-model-drift.mjs
-
-      - name: Check whether the threat model needs an update
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          THREAT_MODEL_MODE: ${{ vars.THREAT_MODEL_MODE || 'advisory' }}
-        run: node .review-base/scripts/threat-model-drift.mjs
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          mode: ${{ vars.THREAT_MODEL_MODE || 'advisory' }}

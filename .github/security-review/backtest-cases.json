@@ -1,5 +1,5 @@
 {
-  "_readme": "Past security issues and the PRs that introduced them, for scripts/security-backtest.mjs. expect=catch: the review should report a finding on one of `files`. expect=no-block: a known false positive or a safe change that the gate must not block. Add a case each time a vulnerability is found or fixed.",
+  "_readme": "Past security issues and the PRs that introduced them, for `security-review-kit backtest`. expect=catch: the review should report a finding on one of `files`. expect=no-block: a known false positive or a safe change that the gate must not block. Add a case each time a vulnerability is found or fixed.",
   "cases": [
     {
       "id": "ci-deploy-hardening",

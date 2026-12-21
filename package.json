@@ -33,7 +33,6 @@
     "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
     "@eslint/js": "^10.0.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",

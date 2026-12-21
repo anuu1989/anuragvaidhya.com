@@ -1,6 +1,6 @@
 # Threat model: anuragvaidhya.com
 
-Last reviewed: 2026-12-20 · Owner: repository maintainer · Template: [docs/security/threat-model-template.md](docs/security/threat-model-template.md)
+Last reviewed: 2026-12-20 · Owner: repository maintainer · Template: [security-review-kit](https://github.com/anuu1989/security-review-kit/blob/main/templates/THREAT_MODEL.md)
 
 Update this file in the same pull request as any change that adds an entry point, data flow, dependency, secret or trust boundary. The **Threat model check** on each PR flags likely gaps and drafts an update for you to approve.
 
@@ -49,13 +49,13 @@ A personal portfolio site: a Vite + React single-page app built in GitHub Action
 - **Build and deploy:** a push to `master` (or the daily schedule) → `npm ci` → stats fetch → `vite build` → checks (hidden-file allowlist, routes, bundle size, Lighthouse) → `upload-pages-artifact` (`include-hidden-files: true`) → `deploy-pages`.
 - **Daily stats:** Cloudflare GraphQL (`httpRequestsAdaptiveGroups`, last 24h) → `public/wall-stats.json`: totals and counts for watched paths, with no IPs and no user agents.
 - **Contact form:** visitor input → `POST https://api.web3forms.com/submit` → the maintainer's inbox. A draft is kept in `localStorage` until it is sent.
-- **Security review:** PR diff + repository → Anthropic API (via `anthropics/claude-code-security-review`) → PR comments and a gate result.
+- **Security review:** PR diff + repository → Anthropic API (via `anuu1989/security-review-kit`, which wraps `anthropics/claude-code-security-review`) → PR comments and a gate result. The threat model check sends flagged diffs and this file to the Anthropic API to draft updates.
 
 ## 6. Dependencies that cross a boundary
 
 - **Runtime (shipped to visitors):** React 19, react-router, FontAwesome icons (registered explicitly), react-ga4 (loaded lazily).
-- **Build/CI:** Vite, ESLint, Vitest, Lighthouse CI, `@anthropic-ai/sdk` (threat-model drafter only, never bundled).
-- **GitHub Actions:** checkout, setup-node, upload/download-artifact, upload-pages-artifact, deploy-pages, dependency-review, codeql-action, treosh/lighthouse-ci-action, anthropics/claude-code-security-review. All pinned by SHA.
+- **Build/CI:** Vite, ESLint, Vitest, Lighthouse CI.
+- **GitHub Actions:** checkout, setup-node, upload/download-artifact, upload-pages-artifact, deploy-pages, dependency-review, codeql-action, treosh/lighthouse-ci-action, anuu1989/security-review-kit (our own; it pins anthropics/claude-code-security-review and installs its own locked `@anthropic-ai/sdk` with `--ignore-scripts`). All pinned by SHA.
 
 ## 7. Known risks and decisions
 
@@ -64,7 +64,7 @@ A personal portfolio site: a Vite + React single-page app built in GitHub Action
 | R1 | A real secret lands in `public/` and gets published (hidden files are now included in the Pages artifact) | Hidden-file allowlist in CI; `.gitignore` exceptions only for the named joke files | Accepted. The allowlist must be edited deliberately to add a file |
 | R2 | A joke file looks like a real credential format and trips other people's scanners or gets "used" | Values are obviously fake; no real key prefixes | Review joke file changes for key-shaped strings |
 | R3 | A compromised third-party action or npm package changes the bundle | SHA pinning, lockfile, `npm audit signatures`, dependency review, Dependabot | A pinned SHA is only as trustworthy as the review of each bump |
-| R4 | A PR changes a workflow to exfiltrate secrets or skip checks | Fork PRs get no secrets; review settings and the gate are loaded from `master` | Same-repository PRs run their own workflow definition. Only branch protection plus review stop a malicious collaborator |
+| R4 | A PR changes a workflow to exfiltrate secrets or skip checks | Fork PRs get no secrets; review settings, exceptions and the threat model are loaded from `master`, and the gate and drift logic run from the SHA-pinned kit, never from the PR | Same-repository PRs run their own workflow definition. Only branch protection plus review stop a malicious collaborator |
 | R5 | Prompt injection in a PR steers the AI reviewer | Same-repository PRs only; review settings from `master`; the gate blocks only on HIGH + high confidence; human review still required | The reviewer is advisory input, not an authority |
 | R6 | Missing security headers (CSP, frame-ancestors) | `nosniff` and `Referrer-Policy` meta tags | Open: add CSP/`frame-ancestors` through a Cloudflare response header rule |
 | R7 | GA4 and web3forms see visitor data | Opt-out honoured; no PII stored by us | Accepted |

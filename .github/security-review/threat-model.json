@@ -1,0 +1,5 @@
+{
+  "_readme": "Extends what security-review-kit's threat model check flags. Each list adds to the kit's defaults.",
+  "ownHosts": ["anuragvaidhya.com", "www.anuragvaidhya.com"],
+  "hostingFiles": ["index.html", "vite.config.js", "lighthouserc.json"]
+}

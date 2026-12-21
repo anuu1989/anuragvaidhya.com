@@ -177,8 +177,8 @@ A failing check marks the run red, and a failure in lint, tests, the audit, the 
 | Bundle size | Build | `npm run size` (`scripts/check-bundle-size.mjs`) | An asset passes its gzip budget | Keeps the site fast; growth has to be deliberate |
 | Lighthouse | Lighthouse | Lighthouse CI, 3 mobile runs on `/`, `/about`, `/experience`, `/work` | Performance under 75; accessibility, best practices or SEO under 95; layout shift over 0.1 | Catches slow pages, accessibility and SEO regressions, and layout jumps |
 | CodeQL | CodeQL workflow | `github/codeql-action`, `security-and-quality` queries | Findings appear in the Security tab and on the PR | Static analysis of the app code and the workflow files |
-| Security review | Security review workflow | `anthropics/claude-code-security-review` + `scripts/security-gate.mjs` | Advisory for now: comments only. Once required, a HIGH finding with confidence ≥ 0.9 and no exception | Reviews code, workflows and hosting config against `THREAT_MODEL.md` |
-| Threat model check | Security review workflow | `scripts/threat-model-drift.mjs` | Advisory: comments with a drafted model update | Keeps `THREAT_MODEL.md` current as entry points, data flows and dependencies change |
+| Security review | Security review workflow | [`security-review-kit/review`](https://github.com/anuu1989/security-review-kit) (wraps `anthropics/claude-code-security-review`) | Advisory for now: comments only. Once required, a HIGH finding with confidence ≥ 0.9 and no exception | Reviews code, workflows and hosting config against `THREAT_MODEL.md` |
+| Threat model check | Security review workflow | [`security-review-kit/threat-model`](https://github.com/anuu1989/security-review-kit) | Advisory: comments with a drafted model update | Keeps `THREAT_MODEL.md` current as entry points, data flows and dependencies change |
 
 ### Bundle-size budgets
 
@@ -244,7 +244,7 @@ The pipeline gives a compromised dependency or action as little reach as possibl
 | No saved credentials | `persist-credentials: false` on every checkout | Later steps reusing the git token |
 | Short-lived deploy identity | `deploy-pages` uses a one-off OIDC token, not a stored secret | Leaked or long-lived deploy keys |
 | Few, narrow secrets | Two secrets, each passed to a single step: `CLOUD_FARE_API_TOKEN` (Zone Analytics Read, one zone) for the stats fetch, and `ANTHROPIC_API_KEY` for the security review. Fork PRs get neither | Secrets leaking through logs or pull requests from forks |
-| AI security review | Every same-repository PR gets a review of code, workflows and hosting config, plus a threat model check. Settings load from the base branch. See the [guide](security/security-review-guide.md) and [rollout plan](security/ai-security-review.md) | Vulnerabilities and threat model drift that pattern-based tools miss |
+| AI security review | Every same-repository PR gets a review of code, workflows and hosting config, plus a threat model check. Settings load from the base branch. See the [guide](security/security-review-guide.md) | Vulnerabilities and threat model drift that pattern-based tools miss |
 | Supply-chain checks | `npm audit`, `npm audit signatures`, dependency review | Known-vulnerable or tampered packages |
 | CodeQL | Scans JavaScript and the workflow files on every PR, every merge and Mondays 03:27 UTC | Injection and unsafe patterns in the app or the workflows |
 | Dependabot | Weekly PRs for npm packages and GitHub Actions | Falling behind on security fixes |
