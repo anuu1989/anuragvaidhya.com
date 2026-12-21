@@ -4,13 +4,15 @@ import LandingZoneDiagram from "../components/work/LandingZoneDiagram";
 import ZeroTrustDiagram from "../components/work/ZeroTrustDiagram";
 import DataPerimeterDiagram from "../components/work/DataPerimeterDiagram";
 import DevSecOpsDiagram from "../components/work/DevSecOpsDiagram";
+import AgenticDiagram from "../components/work/AgenticDiagram";
+import RagDiagram from "../components/work/RagDiagram";
 
 const WorkPage = () => (
   <div>
     <PageHeader
       kicker="~/work"
       title="Reference architectures"
-      subtitle="Generic patterns I design and build: an AWS multi-account landing zone, the zero trust security architecture that runs on top of it, the data perimeter around the whole organisation, and the DevSecOps pipeline that delivers into it. None of them is any one employer's estate. Select a part of any diagram to see what it's for, the controls it usually carries, and where I've built it."
+      subtitle="Generic patterns I design and build: an AWS multi-account landing zone, the zero trust security architecture that runs on top of it, the data perimeter around the whole organisation, the DevSecOps pipeline that delivers into it, a secure agentic AI platform built on all of them, and the retrieval pipeline its agents use. None of them is any one employer's estate. Select a part of any diagram to see what it's for, the controls it usually carries, and where I've built it."
     />
 
     <section className="section-sm" aria-labelledby="landing-zone-title">
@@ -66,6 +68,37 @@ const WorkPage = () => (
           </p>
         </div>
         <DevSecOpsDiagram />
+      </div>
+    </section>
+
+    <section className="section-sm" aria-labelledby="agentic-title">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-kicker">{"// fig. 06 · ai platform"}</span>
+          <h2 id="agentic-title" className="section-title">An agentic AI platform, secured on the request path</h2>
+          <p className="section-subtitle">
+            AI agents act on someone's behalf, so every request has to prove who that someone is before an agent does
+            anything. This follows the reference architecture I designed at Thoughtworks on Bedrock AgentCore: layered
+            ingress with a multi-provider Lambda authoriser, an agent deployed into a private AgentCore Runtime that
+            reaches AWS only through VPC endpoints, and Guardrails around every model call. Simplified, and not a client's estate.
+          </p>
+        </div>
+        <AgenticDiagram />
+      </div>
+    </section>
+
+    <section className="section-sm" aria-labelledby="rag-title">
+      <div className="container">
+        <div className="section-header">
+          <span className="section-kicker">{"// fig. 07 · rag"}</span>
+          <h2 id="rag-title" className="section-title">Retrieval-augmented generation on Bedrock Knowledge Bases</h2>
+          <p className="section-subtitle">
+            An agent is only as good as what it knows. Documents are chunked, embedded with Titan and stored in a
+            private OpenSearch Serverless index; at query time the agent retrieves only what the caller is allowed to
+            see, and Guardrails check the answer is grounded in those sources. Both paths stay inside the VPC.
+          </p>
+        </div>
+        <RagDiagram />
       </div>
     </section>
   </div>

@@ -3,10 +3,17 @@ import { afterEach, describe, expect, it } from "vitest";
 import { render, screen, fireEvent, within, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import WorkPage from "./WorkPage";
-import { LANDING_ZONE, ZERO_TRUST, DATA_PERIMETER, DEVSECOPS, resolveEvidence } from "../data/work";
+import { LANDING_ZONE, ZERO_TRUST, DATA_PERIMETER, DEVSECOPS, AGENTIC, RAG, resolveEvidence } from "../data/work";
 
 const dpNodes = [...DATA_PERIMETER.perimeters, ...DATA_PERIMETER.policies, ...DATA_PERIMETER.objectives, ...DATA_PERIMETER.edge];
 const dsNodes = [...DEVSECOPS.stages, ...DEVSECOPS.foundations];
+const agNodes = [
+  ...AGENTIC.zones.flatMap((z) => z.nodes),
+  AGENTIC.endpoints,
+  ...AGENTIC.services.nodes,
+  ...AGENTIC.foundations,
+];
+const ragNodes = [...RAG.ingest.nodes, ...RAG.query.nodes];
 
 const allNodes = [
   LANDING_ZONE.root,
@@ -16,6 +23,8 @@ const allNodes = [
   ...ZERO_TRUST.foundations,
   ...dpNodes,
   ...dsNodes,
+  ...agNodes,
+  ...ragNodes,
 ];
 
 afterEach(cleanup);
@@ -45,6 +54,37 @@ describe("Work page", () => {
     expect(new Set(dp).size).toBe(dp.length);
     const ds = dsNodes.map((n) => n.id);
     expect(new Set(ds).size).toBe(ds.length);
+    const ag = agNodes.map((n) => n.id);
+    expect(new Set(ag).size).toBe(ag.length);
+    const rag = ragNodes.map((n) => n.id);
+    expect(new Set(rag).size).toBe(rag.length);
+  });
+
+  it("shows the RAG pipeline with ingestion and query lanes", () => {
+    renderPage();
+    const rag = screen.getByRole("group", { name: /rag pipeline diagram/i });
+    const panel = rag.parentElement;
+    expect(within(panel).getByRole("heading", { level: 3, name: "Retrieve" })).toBeInTheDocument();
+    expect(within(panel).getByText(/Query · every agent request · step 2 of 4/)).toBeInTheDocument();
+
+    fireEvent.click(within(rag).getByRole("button", { name: /^Titan embeddings/ }));
+    expect(within(panel).getByText(/Ingestion · when documents change · step 3 of 4/)).toBeInTheDocument();
+    expect(within(panel).getByText(/Bedrock Knowledge Bases, Titan embeddings, and OpenSearch Serverless/)).toBeInTheDocument();
+  });
+
+  it("walks the agentic platform request path in numbered steps", () => {
+    const steps = agNodes.filter((n) => n.step).map((n) => n.step);
+    expect(steps).toEqual(steps.map((_, i) => i + 1));
+
+    renderPage();
+    const ag = screen.getByRole("group", { name: /agentic ai platform diagram/i });
+    const panel = ag.parentElement;
+    expect(within(panel).getByRole("heading", { level: 3, name: "Lambda authoriser" })).toBeInTheDocument();
+    expect(within(panel).getByText(new RegExp(`step 3 of ${steps.length}`))).toBeInTheDocument();
+
+    fireEvent.click(within(ag).getByRole("button", { name: /^VPC endpoints/ }));
+    expect(within(panel).getByRole("heading", { level: 3, name: "VPC endpoints" })).toBeInTheDocument();
+    expect(within(ag).getByRole("button", { name: /^VPC endpoints/ })).toHaveAttribute("aria-pressed", "true");
   });
 
   it("shows the DevSecOps pipeline with gates and this site's own controls", () => {

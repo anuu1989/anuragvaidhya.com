@@ -1,0 +1,99 @@
+/* Agentic AI platform diagram. Builds on landing-zone.css (nodes, tags, detail panel, .zt-plane). */
+
+.ag-caller {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.ag-down {
+  margin: var(--space-3xs) 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-text-tertiary);
+}
+
+/* A zone: dashed boundary with a caption and a row of components. */
+.ag-zone {
+  padding: 0 var(--space-xs) var(--space-xs);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.ag-zone > .zt-plane {
+  margin-top: var(--space-xs);
+}
+
+.ag-row {
+  display: grid;
+  grid-template-columns: repeat(var(--ag-cols, 3), minmax(0, 1fr));
+  gap: var(--space-sm);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ag-row li {
+  position: relative;
+  display: flex;
+}
+
+.ag-flow li + li::before {
+  content: '→';
+  position: absolute;
+  left: calc(-1 * var(--space-sm));
+  top: 50%;
+  width: var(--space-sm);
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--color-text-tertiary);
+}
+
+.ag-node {
+  height: 100%;
+}
+
+.ag-node .lz-node-sub {
+  overflow-wrap: anywhere;
+}
+
+/* VPC endpoints: a full-width band between the private VPC and AWS services. */
+.ag-vpce {
+  align-items: center;
+  text-align: center;
+  border-style: dashed;
+  border-color: var(--color-accent);
+}
+
+.ag-foundations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  padding: var(--space-xs);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 640px) {
+  .ag-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+
+  .ag-flow li + li::before {
+    content: '↓';
+    left: 50%;
+    top: calc(-1 * var(--space-md));
+    width: auto;
+    height: var(--space-md);
+    transform: translateX(-50%);
+    line-height: var(--space-md);
+  }
+
+  .ag-row:not(.ag-flow) { gap: var(--space-sm); }
+  .ag-foundations { grid-template-columns: 1fr; }
+}
