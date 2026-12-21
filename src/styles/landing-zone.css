@@ -141,6 +141,19 @@
   color: var(--color-text-tertiary);
 }
 
+/* Small pill inside a node, e.g. "gate" or "step 3". */
+.lz-node-tag {
+  margin-top: 0.3rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
 .lz-root {
   width: auto;
   min-width: 220px;

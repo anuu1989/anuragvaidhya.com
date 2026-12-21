@@ -550,3 +550,259 @@ export const DEVSECOPS = {
     },
   ],
 };
+
+/*
+  Agentic AI platform: a secure request path for AI agents on AWS, modelled on the
+  reference architecture in the Thoughtworks role (Bedrock AgentCore, layered ingress,
+  private runtime). Simplified and generic, not a client's estate. Nodes on the request
+  path carry their step number as a tag. Evidence quotes career highlights verbatim.
+*/
+export const AGENTIC = {
+  zones: [
+    {
+      id: "edge",
+      label: "Public edge",
+      nodes: [
+        {
+          id: "ag-waf",
+          label: "AWS WAF",
+          sub: "Filter at the edge",
+          step: 1,
+          summary:
+            "Every request meets the web application firewall first. Managed rules, rate limits and size limits stop floods and known attack patterns before they reach the API or cost a model call.",
+          controls: ["Managed rule groups", "Rate-based rules", "Request size limits", "IP reputation lists"],
+          evidence: [{ exp: "thoughtworks", match: "WAF" }],
+        },
+        {
+          id: "ag-apigw",
+          label: "API Gateway",
+          sub: "The only front door",
+          step: 2,
+          summary:
+            "The single public entry point. It enforces throttling and quotas per client, validates requests, and calls the authoriser before anything reaches an agent.",
+          controls: ["Throttling and usage plans", "Request validation", "Access logs", "Private integration into the VPC"],
+          evidence: [{ exp: "thoughtworks", match: "layered ingress" }],
+        },
+        {
+          id: "ag-authoriser",
+          label: "Lambda authoriser",
+          sub: "Kinde · Cognito · HMAC · SigV4",
+          step: 3,
+          summary:
+            "One authoriser understands every kind of caller: user tokens from Kinde or Cognito, HMAC-signed requests from webhooks and partner systems, and SigV4-signed calls from AWS workloads. It returns a least-privilege policy plus the caller's identity, so the agent knows who it is acting for.",
+          controls: ["JWT validation against the issuer's keys", "HMAC signature and timestamp checks", "SigV4 for AWS callers", "Short-lived cached decisions", "Caller identity passed downstream"],
+          evidence: [{ exp: "thoughtworks", match: "Lambda authoriser" }],
+        },
+      ],
+    },
+    {
+      id: "vpc",
+      label: "VPC · private subnets · Bedrock AgentCore",
+      nodes: [
+        {
+          id: "ag-runtime",
+          label: "AgentCore Runtime",
+          sub: "Where the agent is deployed",
+          step: 4,
+          summary:
+            "The agent is packaged as an ARM64 container, pushed to a private ECR repository and deployed as an AgentCore Runtime attached to private subnets. Each user session runs in its own isolated microVM, and agents are split into tiers by what they're trusted to do. A versioned endpoint means a new release can be rolled out, or rolled back, without changing callers.",
+          controls: ["Container image in private ECR", "Versioned runtime endpoints", "Session isolation (microVM per session)", "Least-privilege execution role", "Agent tiers by trust level", "No internet route"],
+          evidence: [{ exp: "thoughtworks", match: "Bedrock AgentCore" }],
+        },
+        {
+          id: "ag-identity",
+          label: "AgentCore Identity",
+          sub: "Acts for the caller",
+          summary:
+            "The caller identity from the authoriser travels with the request. AgentCore Identity checks the inbound token and holds the outbound credentials the agent uses for other systems, so an agent acts for one user with that user's rights, never with a shared super-user key.",
+          controls: ["Inbound JWT validation", "Outbound credentials in a token vault", "Per-user delegated access", "No long-lived keys in the agent"],
+          evidence: [],
+        },
+        {
+          id: "ag-gateway",
+          label: "AgentCore Gateway",
+          sub: "Tools over MCP",
+          summary:
+            "Agents reach tools only through the gateway, which exposes approved APIs and Lambda functions as MCP tools. Each agent tier gets its own tool allow-list, and risky actions can require a human to approve them.",
+          controls: ["Tool allow-list per agent tier", "Scoped credentials per tool", "Human approval for risky actions", "Every tool call logged"],
+          evidence: [],
+        },
+        {
+          id: "ag-memory",
+          label: "AgentCore Memory",
+          sub: "Per user, per session",
+          summary:
+            "Short-term memory keeps the conversation, and long-term memory keeps facts and preferences. Both are scoped to a user, so one user's context can never leak into another user's session.",
+          controls: ["Namespaces per user", "Retention limits", "Encryption with KMS"],
+          evidence: [],
+        },
+      ],
+    },
+  ],
+  endpoints: {
+    id: "ag-vpce",
+    label: "VPC endpoints",
+    sub: "PrivateLink to every AWS service the agent uses",
+    step: 5,
+    summary:
+      "The private runtime reaches Bedrock, AgentCore, Secrets Manager, ECR, CloudWatch and S3 only through VPC endpoints. Endpoint policies allow only this organisation's identities and resources: the data perimeter from FIG. 04, applied to the agent.",
+    controls: ["bedrock-runtime", "bedrock-agentcore", "secretsmanager · ecr · logs · sts", "S3 gateway endpoint", "Endpoint policies (aws:PrincipalOrgID, aws:ResourceOrgID)", "Private DNS"],
+    evidence: [{ exp: "thoughtworks", match: "private runtime" }],
+  },
+  services: {
+    id: "bedrock",
+    label: "Amazon Bedrock and data services",
+    nodes: [
+      {
+        id: "ag-guardrails",
+        label: "Bedrock Guardrails",
+        sub: "Prompt injection · PII",
+        step: 6,
+        summary:
+          "Prompts and responses both pass through Guardrails. Prompt-attack filters catch injection and jailbreak attempts on the way in, and sensitive-information filters mask or block PII on the way out.",
+        controls: ["Prompt attack filter", "PII masking", "Denied topics", "Contextual grounding checks"],
+        evidence: [{ exp: "thoughtworks", match: "Bedrock Guardrails" }],
+      },
+      {
+        id: "ag-models",
+        label: "Foundation models",
+        sub: "Bedrock",
+        step: 7,
+        summary:
+          "Models are called through Bedrock inside the AWS account, so prompts and data stay within AWS and aren't used to train the models. Only approved model IDs can be invoked.",
+        controls: ["Approved models only", "Model invocation logging", "Per-agent quotas"],
+        evidence: [],
+      },
+      {
+        id: "ag-kb",
+        label: "Knowledge base",
+        sub: "Titan embeddings · OpenSearch Serverless",
+        step: 8,
+        summary:
+          "Retrieval-augmented generation grounds answers in the organisation's own documents. Bedrock Knowledge Bases embed them with Titan and store the vectors in OpenSearch Serverless, whose network and data access policies keep the collection private. FIG. 07 shows the full pipeline.",
+        controls: ["Private vector collection", "Encryption with KMS", "Source documents in private S3", "Metadata filters per tenant"],
+        evidence: [{ exp: "thoughtworks", match: "Knowledge Bases" }],
+      },
+    ],
+  },
+  foundations: [
+    {
+      id: "ag-observability",
+      label: "Observability",
+      sub: "Trace every agent step",
+      summary:
+        "Every request is traced from the edge to the model and back, including each tool call, so a bad answer or a guardrail block can be explained.",
+      controls: ["Traces per agent step", "Model invocation logs", "Token and cost metrics", "Alerts on guardrail interventions"],
+      evidence: [{ exp: "cognizant", match: "OpenTelemetry" }],
+    },
+    {
+      id: "ag-secrets",
+      label: "Secrets & keys",
+      sub: "Nothing in code",
+      summary:
+        "Authoriser secrets such as HMAC keys and identity provider settings live in Secrets Manager, and data at rest is encrypted with customer-managed KMS keys.",
+      controls: ["Secrets Manager with rotation", "Customer-managed KMS keys", "No credentials in images"],
+      evidence: [],
+    },
+    {
+      id: "ag-iac",
+      label: "Build & deploy",
+      sub: "Terraform · ECR · Checkov",
+      summary:
+        "The whole platform is Terraform, scanned by policy checks in CI before anything is applied. The agent itself ships the same way: CI builds and scans the image, pushes it to ECR, and updates the runtime to a new version, so every environment is reproducible and reviewed.",
+      controls: ["Terraform modules", "Checkov in CI", "Image scanning before push", "New runtime version per release", "No console changes"],
+      evidence: [{ exp: "thoughtworks", match: "using Terraform" }],
+    },
+  ],
+};
+
+/*
+  RAG on Bedrock Knowledge Bases: the ingestion pipeline that fills the vector index, and the
+  query path an agent uses to read from it. Simplified; not a client's estate.
+*/
+export const RAG = {
+  ingest: {
+    id: "ingest",
+    label: "Ingestion · when documents change",
+    nodes: [
+      {
+        id: "rag-source",
+        label: "Source documents",
+        sub: "Private S3 · KMS",
+        summary:
+          "Documents live in a private, versioned S3 bucket encrypted with a customer-managed key. Each file carries metadata such as tenant and classification, which later decides who can retrieve it.",
+        controls: ["Block public access", "Bucket policy limited to the knowledge base role", "Customer-managed KMS key", "Metadata files with tenant and classification"],
+        evidence: [],
+      },
+      {
+        id: "rag-ingest",
+        label: "Ingestion job",
+        sub: "Parse · chunk · sync",
+        summary:
+          "A Knowledge Base sync job reads new and changed documents, parses them and splits them into chunks. Syncs run when the bucket changes, so answers don't go stale, and deleted documents are removed from the index too.",
+        controls: ["Chunking strategy per document type", "Incremental sync on change", "Deletes propagated to the index", "Sync failures alerted"],
+        evidence: [{ exp: "thoughtworks", match: "Knowledge Bases" }],
+      },
+      {
+        id: "rag-embed",
+        label: "Titan embeddings",
+        sub: "Text to vectors",
+        summary:
+          "Each chunk is turned into a vector by an Amazon Titan embeddings model, called through Bedrock over the VPC endpoint. The query path must use the same model, or search results stop making sense.",
+        controls: ["One pinned embeddings model", "Called over PrivateLink", "Re-embed everything when the model changes"],
+        evidence: [{ exp: "thoughtworks", match: "Titan embeddings" }],
+      },
+      {
+        id: "rag-vector",
+        label: "Vector index",
+        sub: "OpenSearch Serverless",
+        summary:
+          "Vectors, chunk text and metadata are stored in an OpenSearch Serverless vector collection. Network policies allow access only through a VPC endpoint, and data access policies allow only the knowledge base role.",
+        controls: ["VPC-only network policy", "Data access policy for one role", "Encryption policy with KMS", "No public dashboard access"],
+        evidence: [{ exp: "thoughtworks", match: "OpenSearch Serverless" }],
+      },
+    ],
+  },
+  query: {
+    id: "query",
+    label: "Query · every agent request",
+    nodes: [
+      {
+        id: "rag-ask",
+        label: "Agent asks",
+        sub: "In AgentCore Runtime",
+        summary:
+          "When the agent needs facts, it calls the knowledge base's Retrieve API as a tool. It adds a metadata filter for the caller's tenant, taken from the identity the authoriser verified, never from the prompt.",
+        controls: ["Retrieve exposed as a tool", "Tenant filter from the verified identity", "Prompt can't change the filter"],
+        evidence: [],
+      },
+      {
+        id: "rag-retrieve",
+        label: "Retrieve",
+        sub: "Vector search + filters",
+        summary:
+          "The question is embedded with the same Titan model and matched against the index. The tenant and classification filters are applied in the search itself, so documents the caller can't see are never returned, not just hidden afterwards.",
+        controls: ["Same embeddings model as ingestion", "Metadata filters in the search", "Top-k limit", "Optional reranking"],
+        evidence: [{ exp: "thoughtworks", match: "Knowledge Bases" }],
+      },
+      {
+        id: "rag-augment",
+        label: "Augment",
+        sub: "Chunks into the prompt",
+        summary:
+          "The retrieved chunks go into the prompt as clearly marked reference material with their sources. Retrieved text is treated as data, not instructions, because a poisoned document is just another prompt injection.",
+        controls: ["Retrieved text delimited as data", "Source kept for each chunk", "Guardrails prompt-attack filter on the input"],
+        evidence: [],
+      },
+      {
+        id: "rag-answer",
+        label: "Grounded answer",
+        sub: "Model · citations · checks",
+        summary:
+          "The model answers from the retrieved material and cites its sources. Guardrails' contextual grounding check blocks answers that aren't supported by the sources, and PII filters run on the way out.",
+        controls: ["Citations back to source documents", "Contextual grounding check", "PII masking on output", "Answer and sources traced"],
+        evidence: [{ exp: "thoughtworks", match: "Bedrock Guardrails" }],
+      },
+    ],
+  },
+};

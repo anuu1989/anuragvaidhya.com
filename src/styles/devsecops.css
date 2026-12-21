@@ -10,8 +10,7 @@
   color: var(--color-text-tertiary);
 }
 
-.ds-legend-gate,
-.lz-node-tag {
+.ds-legend-gate {
   padding: 0 0.35rem;
   border: 1px solid var(--color-accent);
   border-radius: var(--radius-full);
@@ -51,10 +50,6 @@
 
 .ds-stage {
   height: 100%;
-}
-
-.lz-node-tag {
-  margin-top: 0.3rem;
 }
 
 .ds-loop {
