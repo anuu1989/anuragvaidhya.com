@@ -28,6 +28,16 @@
   color: var(--color-text-tertiary);
 }
 
+/* Small caption between rows of a diagram (used by the zero trust and data perimeter figures). */
+.zt-plane {
+  margin: var(--space-sm) 0 var(--space-xs);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+}
+
 .lz-root-row {
   display: flex;
   justify-content: center;
@@ -256,6 +266,14 @@
   font-style: italic;
   font-size: var(--fs-sm);
   margin: 0;
+}
+
+.lz-here {
+  margin: 0;
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
 }
 
 .lz-more {
