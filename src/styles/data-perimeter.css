@@ -1,0 +1,78 @@
+/* AWS data perimeter diagram. Builds on landing-zone.css (nodes, detail panel) and reuses .zt-plane. */
+
+/* 3 × 3 matrix with a header row and column: policy types down, perimeters across. */
+.dp-matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+}
+
+.dp-corner {
+  align-self: end;
+  padding: 0 0 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  line-height: 1.5;
+  color: var(--color-text-tertiary);
+}
+
+.dp-col,
+.dp-row {
+  border-style: dashed;
+  background: transparent;
+}
+
+.dp-col .lz-node-label,
+.dp-row .lz-node-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.dp-col.selected .lz-node-label,
+.dp-row.selected .lz-node-label {
+  color: var(--color-accent);
+}
+
+.dp-cell {
+  height: 100%;
+}
+
+.dp-cell .lz-node-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.dp-cell .lz-node-sub {
+  overflow-wrap: anywhere;
+}
+
+.dp-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+  min-height: 3.5rem;
+}
+
+.dp-edge {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  padding: var(--space-xs);
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+@media (max-width: 640px) {
+  /* Stack by policy type: each policy header followed by its two objectives. */
+  .dp-matrix { grid-template-columns: 1fr; }
+  .dp-corner,
+  .dp-blank { display: none; }
+  .dp-row { margin-top: var(--space-sm); }
+  .dp-edge { grid-template-columns: 1fr; }
+}

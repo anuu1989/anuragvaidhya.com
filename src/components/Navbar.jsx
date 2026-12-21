@@ -14,7 +14,7 @@ const PRIMARY = [
 ];
 
 const MORE = [
-  { to: "/work", label: "Architecture", icon: "fas fa-diagram-project", desc: "Interactive landing zone" },
+  { to: "/work", label: "Architecture", icon: "fas fa-diagram-project", desc: "Landing zone, zero trust, perimeter, DevSecOps" },
   { to: "/resume", label: "Resume", icon: "fas fa-file-lines", desc: "Printable, always current" },
   { to: "/leadership", label: "Leadership", icon: "fas fa-users-cog", desc: "Style & engineering management" },
   { to: "/interests", label: "Interests", icon: "fas fa-compass", desc: "Life outside work" },
